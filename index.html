@@ -3,20 +3,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dulce Acidez</title>
 <style>
-body{font-family:-apple-system,sans-serif;background:#f6f1e7;color:#24352b;margin:0;padding:16px 16px 110px}
-h1{margin:0}.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+body{font-family:-apple-system,sans-serif;background:#f6f1e7;color:#24352b;margin:0;padding:16px 16px 120px}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center}
 button{background:#7d9b76;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#24352b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-select,input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#24352b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+select,input[type=text]{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+label.opcion{display:flex;gap:8px;align-items:center;background:#eef3ea;border-radius:10px;padding:10px;margin-top:8px}
+label.opcion input{width:20px;height:20px;accent-color:#7d9b76}
 small{color:#666}
 </style></head><body>
 <h1>Dulce Acidez</h1>
 <p>Calle Epicuro #8, Colinas del Rosario, Tequila<br><b id="estado"></b> · L-D 7:00 am a 2:00 pm</p>
 <select id="entrega"><option>Recoger en barra</option><option>Domicilio (envío por definir)</option></select>
 <div id="menu"></div>
-<input id="nombre" placeholder="Tu nombre">
-<input id="direccion" placeholder="Dirección si es domicilio">
+<input type="text" id="nombre" placeholder="Tu nombre">
+<input type="text" id="direccion" placeholder="Dirección si es domicilio">
 <select id="pago"><option>Pagar en línea</option><option>Contra entrega: efectivo</option><option>Contra entrega: transferencia</option></select>
+<div id="carrito"></div>
 <div class="bar"><span id="resumen">0 productos · $0</span><button onclick="ordenar()">Ordenar por WhatsApp</button></div>
 <script>
 const productos=[
@@ -26,19 +30,30 @@ const productos=[
 ["Pan del día (zanahoria)",40,"pan"]];
 let carrito=[],pan=6;
 const menu=document.getElementById("menu");
+
 productos.forEach((p,i)=>{
  let d=document.createElement("div");d.className="card";
- d.innerHTML=`<div><b>${p[0]}</b><br>$${p[1]} ${p[2]=="pan"?"<small>Quedan "+pan+"</small>":""}</div>`;
- let b=document.createElement("button");b.textContent="Agregar";
- b.onclick=()=>{
+ let opciones="";
+ if(p[2]=="metodo") opciones+=`<label class="opcion"><input type="checkbox" id="flash${i}"> Flash Brew <b>+$10</b></label>`;
+ if(p[2]!="cold"&&p[2]!="pan") opciones+=`<label class="opcion"><input type="checkbox" id="exotico${i}"> Grano exótico Wush Wush Red Natural <b>+$20</b></label>`;
+ d.innerHTML=`<div class="row"><div><b>${p[0]}</b><br>$${p[1]} ${p[2]=="pan"?'<small id="stockPan">Quedan '+pan+'</small>':''}</div>
+ <button>Agregar</button></div>${opciones}`;
+ d.querySelector("button").onclick=()=>{
   let extra=0,notas=[];
-  if(p[2]=="metodo"&&confirm("¿Flash Brew +$10?")){extra+=10;notas.push("Flash Brew")}
-  if(p[2]!="cold"&&p[2]!="pan"&&confirm("¿Grano exótico Wush Wush Red Natural +$20?")){extra+=20;notas.push("Wush Wush Red Natural")}
-  if(p[2]=="pan"){if(pan<=0)return alert("Pan agotado");pan--}
-  carrito.push({nombre:p[0],precio:p[1]+extra,notas,tipo:p[2]});actualizar();
+  let flash=document.getElementById("flash"+i);
+  let exotico=document.getElementById("exotico"+i);
+  if(flash&&flash.checked){extra+=10;notas.push("Flash Brew");flash.checked=false}
+  if(exotico&&exotico.checked){extra+=20;notas.push("Wush Wush Red Natural");exotico.checked=false}
+  if(p[2]=="pan"){
+    if(pan<=0)return alert("Pan agotado");
+    pan--;document.getElementById("stockPan").textContent="Quedan "+pan;
+  }
+  carrito.push({nombre:p[0],precio:p[1]+extra,notas,tipo:p[2]});
+  actualizar();
  };
- d.appendChild(b);menu.appendChild(d);
+ menu.appendChild(d);
 });
+
 function total(){return carrito.reduce((s,x)=>s+x.precio,0)}
 function tiempo(){
  if(!carrito.length)return 0;
@@ -48,6 +63,9 @@ function tiempo(){
 function actualizar(){
  document.getElementById("resumen").textContent=
  `${carrito.length} productos · $${total()} · Listo en ${tiempo()} min`;
+ document.getElementById("carrito").innerHTML=
+ carrito.length?"<h3>Tu orden</h3>"+carrito.map((x,i)=>
+ `<div class="card"><div class="row"><span>${x.nombre} ${x.notas.length?"("+x.notas.join(", ")+")":""}</span><b>$${x.precio}</b></div></div>`).join(""):"";
 }
 function abierto(){let h=new Date().getHours();return h>=7&&h<14}
 document.getElementById("estado").textContent=abierto()?"Abierto ahora":"Cerrado, abrimos 7:00 am";
