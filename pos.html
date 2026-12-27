@@ -80,7 +80,7 @@ small{color:#7a8577}
 
 <div id="modalCorte" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
-<div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div>
+<div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div> <button onclick="probarConexion()">Probar conexión</button>
 <div id="corteTxt"></div>
 <button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
 </div></div>
@@ -236,6 +236,12 @@ function abrirCorte(){
 }
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(textoCorte());
+}
+ async function probarConexion(){
+ const {error}=await sb.from("ordenes").insert({
+  cliente:"PRUEBA",items:[],total:1,pago:"Efectivo",
+  origen:"local",estado:"entregada"});
+ alert(error?"❌ "+error.message:"✅ Sí conectó, revisa Supabase");
 }
 pintarMenu();pintarTicket();
 </script></body></html>
