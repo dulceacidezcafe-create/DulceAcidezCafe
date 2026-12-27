@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dulce Acidez</title>
+<style>
+body{font-family:-apple-system,sans-serif;background:#f6f1e7;color:#24352b;margin:0;padding:16px 16px 110px}
+h1{margin:0}.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center}
+button{background:#7d9b76;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#24352b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+select,input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc}
+small{color:#666}
+</style></head><body>
+<h1>Dulce Acidez</h1>
+<p>Calle Epicuro #8, Colinas del Rosario, Tequila<br><b id="estado"></b> · L-D 7:00 am a 2:00 pm</p>
+<select id="entrega"><option>Recoger en barra</option><option>Domicilio (envío por definir)</option></select>
+<div id="menu"></div>
+<input id="nombre" placeholder="Tu nombre">
+<input id="direccion" placeholder="Dirección si es domicilio">
+<select id="pago"><option>Pagar en línea</option><option>Contra entrega: efectivo</option><option>Contra entrega: transferencia</option></select>
+<div class="bar"><span id="resumen">0 productos · $0</span><button onclick="ordenar()">Ordenar por WhatsApp</button></div>
+<script>
+const productos=[
+["Tótem 300ml",85,"metodo"],["AeroPress 270ml",80,"metodo"],["Origami 300ml",80,"metodo"],
+["V60 300ml",80,"metodo"],["Prensa Francesa 400ml",90,"metodo"],["Latte 350ml",65,"latte"],
+["Iced Latte 450ml",75,"latte"],["Cold Brew 450ml",80,"cold"],["Cold Brew Latte 450ml",75,"cold"],
+["Pan del día (zanahoria)",40,"pan"]];
+let carrito=[],pan=6;
+const menu=document.getElementById("menu");
+productos.forEach((p,i)=>{
+ let d=document.createElement("div");d.className="card";
+ d.innerHTML=`<div><b>${p[0]}</b><br>$${p[1]} ${p[2]=="pan"?"<small>Quedan "+pan+"</small>":""}</div>`;
+ let b=document.createElement("button");b.textContent="Agregar";
+ b.onclick=()=>{
+  let extra=0,notas=[];
+  if(p[2]=="metodo"&&confirm("¿Flash Brew +$10?")){extra+=10;notas.push("Flash Brew")}
+  if(p[2]!="cold"&&p[2]!="pan"&&confirm("¿Grano exótico Wush Wush Red Natural +$20?")){extra+=20;notas.push("Wush Wush Red Natural")}
+  if(p[2]=="pan"){if(pan<=0)return alert("Pan agotado");pan--}
+  carrito.push({nombre:p[0],precio:p[1]+extra,notas,tipo:p[2]});actualizar();
+ };
+ d.appendChild(b);menu.appendChild(d);
+});
+function total(){return carrito.reduce((s,x)=>s+x.precio,0)}
+function tiempo(){
+ if(!carrito.length)return 0;
+ let base=carrito.some(x=>x.tipo=="metodo")?15:10;
+ return base+(carrito.length-1)*5;
+}
+function actualizar(){
+ document.getElementById("resumen").textContent=
+ `${carrito.length} productos · $${total()} · Listo en ${tiempo()} min`;
+}
+function abierto(){let h=new Date().getHours();return h>=7&&h<14}
+document.getElementById("estado").textContent=abierto()?"Abierto ahora":"Cerrado, abrimos 7:00 am";
+function ordenar(){
+ if(!carrito.length)return alert("Agrega algo primero");
+ if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
+ let lineas=carrito.map(x=>`- ${x.nombre} ${x.notas.join(", ")} $${x.precio}`).join("\n");
+ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega.value}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
+ location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
+}
+actualizar();
+</script></body></html>
