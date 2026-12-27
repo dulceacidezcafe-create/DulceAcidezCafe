@@ -130,7 +130,7 @@ function vaciar(){
   actualizar();
   pintarCarrito();
 }
-function abierto(){let h=new Date().getHours();return h>=7&&h<14}
+function abierto(){let h=new Date().getHours();return h>=7&&h<20}
 document.getElementById("estado").textContent=abierto()?"Abierto ahora":"Cerrado, abrimos 7:00 am";
 function ordenar(){
  if(!carrito.length)return alert("Agrega algo primero");
