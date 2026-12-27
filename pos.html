@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dulce Acidez POS</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#f3ecdd;color:#2e4634;margin:0}
+.layout{display:grid;grid-template-columns:1fr 360px;min-height:100vh}
+main{padding:16px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+h1{font-family:Georgia,serif;margin:0}
+.categorias{display:flex;gap:8px;margin:14px 0}
+button{background:#5c7a54;color:#fff;border:0;border-radius:14px;padding:11px 16px;font-weight:700;font-size:16px}
+.categorias button{background:none;color:#2e4634}
+.categorias button.activo{background:#5c7a54;color:#fff;border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fbf7ec;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(46,70,52,.08);cursor:pointer}
+.card img{width:100%;height:95px;object-fit:cover;display:block}
+.card .info{padding:10px 12px}
+.precio{font-weight:800}
+.quedan{background:#e3b18c;color:#5b3a22;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:700}
+aside{background:#fbf7ec;border-left:1px solid #e2d8bd;padding:18px;display:flex;flex-direction:column}
+.item{border-bottom:1px solid #eee3c8;padding:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;background:#e6edda;border-radius:20px;padding:4px 9px;margin:4px 4px 0 0;font-size:13px}
+.chip button{background:none;color:#c0392b;padding:0 0 0 5px}
+.cantidad button{padding:5px 11px}
+.quitar{background:#c0392b;padding:5px 8px}
+.pagos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.pagos button{background:#efe7d2;color:#2e4634}
+.pagos button.activo{background:#5c7a54;color:#fff}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #d8cfb8;font-size:17px;margin:6px 0}
+#cobrar{width:100%;padding:18px;font-size:20px;border-radius:18px;margin-top:auto}
+.total{font-size:26px;font-weight:800}
+#modal,#modalOpciones,#modalCorte{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+.hoja{background:#f3ecdd;position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:20px;max-height:82vh;overflow:auto}
+label.opcion{display:flex;gap:10px;align-items:center;background:#eef2e2;border-radius:14px;padding:15px;margin:10px 0;font-size:17px}
+label.opcion input{width:24px;height:24px;accent-color:#5c7a54}
+label.opcion .extra{margin-left:auto;font-weight:800}
+small{color:#7a8577}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid #e2d8bd}}
+</style></head><body>
+<div class="layout">
+<main>
+<header>
+<img src="logo.png" onerror="this.style.display='none'">
+<div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
+<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button>
+</header>
+<div class="categorias" id="categorias"></div>
+<div class="grid" id="menu"></div>
+</main>
+
+<aside>
+<h2>Orden actual</h2>
+<input id="cliente" placeholder="Nombre del cliente">
+<div id="ticket"></div>
+<div class="row" style="margin-top:14px"><span>Total</span><span class="total" id="totalTxt">$0</span></div>
+<div class="pagos">
+<button data-pago="Efectivo" class="activo" onclick="elegirPago(this)">💵 Efectivo</button>
+<button data-pago="Tarjeta" onclick="elegirPago(this)">💳 Tarjeta</button>
+<button data-pago="Transferencia" onclick="elegirPago(this)">📲 Transfer.</button>
+</div>
+<div id="zonaEfectivo">
+<input id="recibido" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?" oninput="pintarCambio()">
+<div class="row"><span>Cambio</span><b id="cambioTxt">$0</b></div>
+</div>
+<button id="cobrar" onclick="cobrar()">Cobrar $0</button>
+</aside>
+</div>
+
+<div id="modalOpciones" onclick="if(event.target==this)cerrarOpciones()">
+<div class="hoja">
+<div class="row"><h3 id="tituloOpciones"></h3><button onclick="cerrarOpciones()">Cerrar</button></div>
+<div id="listaOpciones"></div>
+<button style="width:100%;padding:16px" onclick="confirmarAgregar()">Agregar a la orden</button>
+</div></div>
+
+<div id="modalCorte" onclick="if(event.target==this)this.style.display='none'">
+<div class="hoja">
+<div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div>
+<div id="corteTxt"></div>
+<button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
+</div></div>
+
+<script>
+const productos=[
+["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
+["Origami","300 ml",80,"metodo","metodo.jpg","Café"],["V60","300 ml",80,"metodo","metodo.jpg","Café"],
+["Prensa Francesa","400 ml",90,"metodo","metodo.jpg","Café"],["Latte","350 ml",65,"latte","latte.jpg","Café"],
+["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
+["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
+let orden=[],pan=Number(localStorage.getItem("pan")??6),categoria="Todo",seleccionado=null,pago="Efectivo";
+let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
+
+["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
+ let b=document.createElement("button");b.textContent=c;if(c=="Todo")b.className="activo";
+ b.onclick=()=>{categoria=c;document.querySelectorAll(".categorias button").forEach(x=>x.classList.remove("activo"));b.classList.add("activo");pintarMenu()};
+ categorias.appendChild(b);
+});
+function pintarMenu(){
+ menu.innerHTML="";
+ productos.forEach((p,i)=>{
+  if(categoria!="Todo"&&p[5]!=categoria)return;
+  let d=document.createElement("div");d.className="card";d.onclick=()=>elegir(i);
+  d.innerHTML=`<img src="${p[4]}" onerror="this.style.display='none'">
+  <div class="info"><b>${p[0]}</b><div><small>${p[1]}</small></div>
+  <span class="precio">$${p[2]}</span>
+  ${p[3]=="pan"?'<span class="quedan">Quedan '+pan+'</span>':''}</div>`;
+  menu.appendChild(d);
+ });
+}
+function elegir(i){
+ seleccionado=i;let p=productos[i];
+ if(p[3]=="pan"||p[3]=="cold"){confirmarAgregar();return}
+ tituloOpciones.textContent="Opciones para tu "+p[0];
+ let html="";
+ if(p[3]=="metodo")html+=`<label class="opcion"><input type="checkbox" id="opFlash"><span><b>Flash Brew</b></span><span class="extra">+$10</span></label>`;
+ html+=`<label class="opcion"><input type="checkbox" id="opExotico"><span><b>Grano exótico</b><br><small>Wush Wush Red Natural</small></span><span class="extra">+$20</span></label>`;
+ listaOpciones.innerHTML=html;modalOpciones.style.display="block";
+}
+function cerrarOpciones(){modalOpciones.style.display="none"}
+function confirmarAgregar(){
+ let p=productos[seleccionado],opciones=[];
+ let f=document.getElementById("opFlash"),e=document.getElementById("opExotico");
+ if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
+ if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
+ if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;localStorage.setItem("pan",pan);pintarMenu()}
+ orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
+ cerrarOpciones();pintarTicket();
+}
+function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
+function total(){return orden.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
+function pintarTicket(){
+ ticket.innerHTML=!orden.length?"<p><small>Toca un producto pa' empezar</small></p>":
+ orden.map((x,i)=>`<div class="item">
+  <div class="row"><b>${x.nombre}</b>
+  <span><b>$${precioUnitario(x)*x.cantidad}</b>
+  <button class="quitar" onclick="quitar(${i})">×</button></span></div>
+  <div>${x.opciones.map((o,j)=>`<span class="chip">${o.nombre} +$${o.precio}<button onclick="quitarOpcion(${i},${j})">×</button></span>`).join("")}</div>
+  <div class="row cantidad" style="margin-top:8px"><span>Cantidad</span>
+  <span><button onclick="cambiarCantidad(${i},-1)">−</button><b> ${x.cantidad} </b>
+  <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
+ totalTxt.textContent="$"+total();
+ cobrarBtn=document.getElementById("cobrar");
+ cobrarBtn.textContent="Cobrar $"+total();
+ pintarCambio();
+}
+function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
+function cambiarCantidad(i,c){
+ let x=orden[i];
+ if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;localStorage.setItem("pan",pan);pintarMenu()}
+ x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();
+}
+function quitar(i){
+ if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;localStorage.setItem("pan",pan);pintarMenu()}
+ orden.splice(i,1);pintarTicket();
+}
+function elegirPago(b){
+ pago=b.dataset.pago;
+ document.querySelectorAll(".pagos button").forEach(x=>x.classList.remove("activo"));
+ b.classList.add("activo");
+ zonaEfectivo.style.display=pago=="Efectivo"?"block":"none";
+}
+function pintarCambio(){
+ let r=Number(recibido.value||0);
+ cambioTxt.textContent="$"+Math.max(0,r-total());
+}
+function cobrar(){
+ if(!orden.length)return alert("Orden vacía");
+ if(pago=="Efectivo"&&Number(recibido.value||0)<total())
+   return alert("Falta dinero, total $"+total());
+ ventas.push({fecha:new Date().toISOString(),cliente:cliente.value,
+   items:orden,total:total(),pago});
+ localStorage.setItem("ventas",JSON.stringify(ventas));
+ alert("✅ Cobrado $"+total()+" en "+pago+
+   (pago=="Efectivo"?"\nCambio: $"+(Number(recibido.value)-total()):""));
+ orden=[];cliente.value="";recibido.value="";pintarTicket();
+}
+function ventasHoy(){
+ let hoy=new Date().toDateString();
+ return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
+}
+function textoCorte(){
+ let v=ventasHoy();
+ let suma=m=>v.filter(x=>x.pago==m).reduce((s,x)=>s+x.total,0);
+ let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
+ return `Corte Dulce Acidez ${new Date().toLocaleDateString()}\n`+
+ `Ventas: ${v.length} órdenes · ${piezas} productos\n`+
+ `Efectivo: $${suma("Efectivo")}\nTarjeta: $${suma("Tarjeta")}\n`+
+ `Transferencia: $${suma("Transferencia")}\n`+
+ `TOTAL: $${v.reduce((s,x)=>s+x.total,0)}`;
+}
+function abrirCorte(){
+ corteTxt.innerHTML="<pre style='font-size:17px'>"+textoCorte()+"</pre>";
+ modalCorte.style.display="block";
+}
+function mandarCorte(){
+ location.href="https://wa.me/523351406701?text="+encodeURIComponent(textoCorte());
+}
+pintarMenu();pintarTicket();
+</script></body></html>
