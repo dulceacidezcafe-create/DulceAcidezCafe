@@ -210,6 +210,7 @@ function abierto(){let h=new Date().getHours();return h>=7&&h<14}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
 function ordenar(){
  if(!carrito.length)return alert("Agrega algo primero");
+ if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
  let lineas=carrito.map(x=>`- ${x.cantidad} x ${x.nombre} ${x.opciones.map(o=>o.nombre).join(", ")} $${precioUnitario(x)*x.cantidad}`).join("\n");
  let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
