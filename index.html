@@ -5,31 +5,38 @@
 <style>
 body{font-family:-apple-system,sans-serif;background:#f6f1e7;color:#24352b;margin:0;padding:16px 16px 120px}
 .card{background:#fff;border-radius:16px;padding:14px;margin:10px 0}
-.row{display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 button{background:#7d9b76;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#24352b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#24352b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 select,input[type=text]{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
 label.opcion{display:flex;gap:8px;align-items:center;background:#eef3ea;border-radius:10px;padding:10px;margin-top:8px}
 label.opcion input{width:20px;height:20px;accent-color:#7d9b76}
 small{color:#666}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
-#hoja{background:#fff;position:absolute;left:0;right:0;bottom:0;border-radius:20px 20px 0 0;padding:18px;max-height:75vh;overflow:auto}
-.quitar{background:#c0392b;padding:8px 10px}
+#hoja{background:#f6f1e7;position:absolute;left:0;right:0;bottom:0;border-radius:20px 20px 0 0;padding:18px;max-height:78vh;overflow:auto}
+.quitar{background:#c0392b;padding:8px 10px;margin-left:8px}
 </style></head><body>
+
 <h1>Dulce Acidez</h1>
-<p>Calle Epicuro #8, Colinas del Rosario, Tequila<br><b id="estado"></b> · L-D 7:00 am a 2:00 pm</p>
-<select id="entrega"><option>Recoger en barra</option><option>Domicilio (envío por definir)</option></select>
+<p>Calle Epicuro #8, Colinas del Rosario, Tequila<br>
+<b id="estado"></b> · L-D 7:00 am a 2:00 pm</p>
+
+<select id="entrega">
+<option>Recoger en barra</option>
+<option>Domicilio (envío por definir)</option>
+</select>
+
 <div id="menu"></div>
+
 <input type="text" id="nombre" placeholder="Tu nombre">
 <input type="text" id="direccion" placeholder="Dirección si es domicilio">
-<select id="pago"><option>Pagar en línea</option><option>Contra entrega: efectivo</option><option>Contra entrega: transferencia</option></select>
-<div id="carrito"></div>
-<div class="bar">
-  <button onclick="abrirCarrito()">Ver carrito</button>
-  <span id="resumen">0 productos · $0</span>
-  <button onclick="ordenar()">Ordenar</button>
-</div>
- <div id="modal" onclick="if(event.target==this)cerrarCarrito()">
+<select id="pago">
+<option>Pagar en línea</option>
+<option>Contra entrega: efectivo</option>
+<option>Contra entrega: transferencia</option>
+</select>
+
+<div id="modal" onclick="if(event.target==this)cerrarCarrito()">
   <div id="hoja">
     <div class="row"><h3>Tu carrito</h3><button onclick="cerrarCarrito()">Cerrar</button></div>
     <div id="listaCarrito"></div>
@@ -37,6 +44,13 @@ small{color:#666}
     <button onclick="vaciar()">Vaciar carrito</button>
   </div>
 </div>
+
+<div class="bar">
+  <button onclick="abrirCarrito()">Ver carrito</button>
+  <span id="resumen">0 productos · $0</span>
+  <button onclick="ordenar()">Ordenar</button>
+</div>
+
 <script>
 const productos=[
 ["Tótem 300ml",85,"metodo"],["AeroPress 270ml",80,"metodo"],["Origami 300ml",80,"metodo"],
@@ -77,21 +91,9 @@ function tiempo(){
 }
 function actualizar(){
  document.getElementById("resumen").textContent=
- `${carrito.length} productos · $${total()} · Listo en ${tiempo()} min`;
- document.getElementById("carrito").innerHTML=
- carrito.length?"<h3>Tu orden</h3>"+carrito.map((x,i)=>
- `<div class="card"><div class="row"><span>${x.nombre} ${x.notas.length?"("+x.notas.join(", ")+")":""}</span><b>$${x.precio}</b></div></div>`).join(""):"";
+ `${carrito.length} productos · $${total()} · ${tiempo()} min`;
 }
-function abierto(){let h=new Date().getHours();return h>=7&&h<14}
-document.getElementById("estado").textContent=abierto()?"Abierto ahora":"Cerrado, abrimos 7:00 am";
-function ordenar(){
- if(!carrito.length)return alert("Agrega algo primero");
- if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
- let lineas=carrito.map(x=>`- ${x.nombre} ${x.notas.join(", ")} $${x.precio}`).join("\n");
- let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega.value}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
- location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
-}
- function abrirCarrito(){
+function abrirCarrito(){
   pintarCarrito();
   document.getElementById("modal").style.display="block";
 }
@@ -106,8 +108,7 @@ function pintarCarrito(){
     lista.innerHTML=carrito.map((x,i)=>`
       <div class="card"><div class="row">
         <span>${x.nombre}${x.notas.length?"<br><small>"+x.notas.join(", ")+"</small>":""}</span>
-        <span><b>$${x.precio}</b>
-        <button class="quitar" onclick="quitar(${i})">Quitar</button></span>
+        <span><b>$${x.precio}</b><button class="quitar" onclick="quitar(${i})">Quitar</button></span>
       </div></div>`).join("");
   }
   document.getElementById("totalCarrito").textContent=
@@ -128,6 +129,15 @@ function vaciar(){
   document.getElementById("stockPan").textContent="Quedan "+pan;
   actualizar();
   pintarCarrito();
+}
+function abierto(){let h=new Date().getHours();return h>=7&&h<14}
+document.getElementById("estado").textContent=abierto()?"Abierto ahora":"Cerrado, abrimos 7:00 am";
+function ordenar(){
+ if(!carrito.length)return alert("Agrega algo primero");
+ if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
+ let lineas=carrito.map(x=>`- ${x.nombre} ${x.notas.join(", ")} $${x.precio}`).join("\n");
+ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega.value}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
+ location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 actualizar();
 </script></body></html>
