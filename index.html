@@ -12,6 +12,9 @@ select,input[type=text]{width:100%;padding:12px;margin:6px 0;border-radius:10px;
 label.opcion{display:flex;gap:8px;align-items:center;background:#eef3ea;border-radius:10px;padding:10px;margin-top:8px}
 label.opcion input{width:20px;height:20px;accent-color:#7d9b76}
 small{color:#666}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#hoja{background:#fff;position:absolute;left:0;right:0;bottom:0;border-radius:20px 20px 0 0;padding:18px;max-height:75vh;overflow:auto}
+.quitar{background:#c0392b;padding:8px 10px}
 </style></head><body>
 <h1>Dulce Acidez</h1>
 <p>Calle Epicuro #8, Colinas del Rosario, Tequila<br><b id="estado"></b> · L-D 7:00 am a 2:00 pm</p>
@@ -21,7 +24,19 @@ small{color:#666}
 <input type="text" id="direccion" placeholder="Dirección si es domicilio">
 <select id="pago"><option>Pagar en línea</option><option>Contra entrega: efectivo</option><option>Contra entrega: transferencia</option></select>
 <div id="carrito"></div>
-<div class="bar"><span id="resumen">0 productos · $0</span><button onclick="ordenar()">Ordenar por WhatsApp</button></div>
+<div class="bar">
+  <button onclick="abrirCarrito()">Ver carrito</button>
+  <span id="resumen">0 productos · $0</span>
+  <button onclick="ordenar()">Ordenar</button>
+</div>
+ <div id="modal" onclick="if(event.target==this)cerrarCarrito()">
+  <div id="hoja">
+    <div class="row"><h3>Tu carrito</h3><button onclick="cerrarCarrito()">Cerrar</button></div>
+    <div id="listaCarrito"></div>
+    <h3 id="totalCarrito"></h3>
+    <button onclick="vaciar()">Vaciar carrito</button>
+  </div>
+</div>
 <script>
 const productos=[
 ["Tótem 300ml",85,"metodo"],["AeroPress 270ml",80,"metodo"],["Origami 300ml",80,"metodo"],
@@ -75,6 +90,44 @@ function ordenar(){
  let lineas=carrito.map(x=>`- ${x.nombre} ${x.notas.join(", ")} $${x.precio}`).join("\n");
  let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega.value}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
+}
+ function abrirCarrito(){
+  pintarCarrito();
+  document.getElementById("modal").style.display="block";
+}
+function cerrarCarrito(){
+  document.getElementById("modal").style.display="none";
+}
+function pintarCarrito(){
+  let lista=document.getElementById("listaCarrito");
+  if(!carrito.length){
+    lista.innerHTML="<p>Tu carrito está vacío</p>";
+  }else{
+    lista.innerHTML=carrito.map((x,i)=>`
+      <div class="card"><div class="row">
+        <span>${x.nombre}${x.notas.length?"<br><small>"+x.notas.join(", ")+"</small>":""}</span>
+        <span><b>$${x.precio}</b>
+        <button class="quitar" onclick="quitar(${i})">Quitar</button></span>
+      </div></div>`).join("");
+  }
+  document.getElementById("totalCarrito").textContent=
+    "Total: $"+total()+" · Listo en "+tiempo()+" min";
+}
+function quitar(i){
+  if(carrito[i].tipo=="pan"){
+    pan++;
+    document.getElementById("stockPan").textContent="Quedan "+pan;
+  }
+  carrito.splice(i,1);
+  actualizar();
+  pintarCarrito();
+}
+function vaciar(){
+  carrito.forEach(x=>{if(x.tipo=="pan")pan++});
+  carrito=[];
+  document.getElementById("stockPan").textContent="Quedan "+pan;
+  actualizar();
+  pintarCarrito();
 }
 actualizar();
 </script></body></html>
