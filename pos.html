@@ -46,6 +46,7 @@ small{color:#7a8577}
 <header>
 <img src="logo.png" onerror="this.style.display='none'">
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
+<button onclick="probarConexion()">Probar conexión</button>
 <button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button>
 </header>
 <div class="categorias" id="categorias"></div>
@@ -80,7 +81,6 @@ small{color:#7a8577}
 
 <div id="modalCorte" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
-<button onclick="probarConexion()">Probar conexión</button>
 <div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div> 
 <div id="corteTxt"></div>
 <button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
