@@ -55,6 +55,7 @@ small{color:#7a8577}
 <aside>
 <h2>Orden actual</h2>
 <input id="cliente" placeholder="Nombre del cliente">
+<input id="telefono" type="tel" inputmode="tel" placeholder="WhatsApp del cliente (opcional)">
 <div id="ticket"></div>
 <div class="row" style="margin-top:14px"><span>Total</span><span class="total" id="totalTxt">$0</span></div>
 <div class="pagos">
@@ -83,7 +84,13 @@ small{color:#7a8577}
 <div id="corteTxt"></div>
 <button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
 </div></div>
-
+<div id="modalTicket" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20">
+<div class="hoja">
+<h3>✅ Cobrado</h3>
+<pre id="ticketTxt" style="font-size:16px"></pre>
+<button style="width:100%;padding:16px;background:#25D366" onclick="enviarTicket()">📲 Mandar ticket por WhatsApp</button>
+<button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
+</div></div>
 <script>
 const productos=[
 ["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
@@ -167,16 +174,37 @@ function pintarCambio(){
  let r=Number(recibido.value||0);
  cambioTxt.textContent="$"+Math.max(0,r-total());
 }
+let ultimaVenta=null;
 function cobrar(){
  if(!orden.length)return alert("Orden vacía");
  if(pago=="Efectivo"&&Number(recibido.value||0)<total())
    return alert("Falta dinero, total $"+total());
- ventas.push({fecha:new Date().toISOString(),cliente:cliente.value,
-   items:orden,total:total(),pago});
+ ultimaVenta={fecha:new Date().toISOString(),cliente:cliente.value,
+   telefono:telefono.value,items:orden,total:total(),pago,
+   cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
+ ventas.push(ultimaVenta);
  localStorage.setItem("ventas",JSON.stringify(ventas));
- alert("✅ Cobrado $"+total()+" en "+pago+
-   (pago=="Efectivo"?"\nCambio: $"+(Number(recibido.value)-total()):""));
- orden=[];cliente.value="";recibido.value="";pintarTicket();
+ ticketTxt.textContent=textoTicket(ultimaVenta);
+ modalTicket.style.display="block";
+ orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();
+}
+function textoTicket(v){
+ let lineas=v.items.map(x=>{
+  let ops=x.opciones.map(o=>"\n   + "+o.nombre+" $"+o.precio).join("");
+  return x.cantidad+" x "+x.nombre+" $"+(precioUnitario(x)*x.cantidad)+ops;
+ }).join("\n");
+ return "☕ DULCE ACIDEZ\n"+new Date(v.fecha).toLocaleString()+
+  (v.cliente?"\nCliente: "+v.cliente:"")+"\n"+lineas+
+  "\nTOTAL: $"+v.total+"\nPago: "+v.pago+
+  (v.cambio?"\nCambio: $"+v.cambio:"")+
+  "\n¡Gracias por venir! 🌿";
+}
+function enviarTicket(){
+ let num=ultimaVenta.telefono.replace(/\D/g,"");
+ let url=num.length>=10
+  ?"https://wa.me/52"+num.slice(-10)+"?text="
+  :"https://wa.me/?text=";
+ window.open(url+encodeURIComponent(textoTicket(ultimaVenta)),"_blank");
 }
 function ventasHoy(){
  let hoy=new Date().toDateString();
