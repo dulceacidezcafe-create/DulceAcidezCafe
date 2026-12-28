@@ -79,6 +79,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
  <div class="row"><b id="mesaNombre"></b><span id="mesaTotal"></span></div>
  <div style="display:flex;gap:8px;margin-top:8px">
   <button onclick="salirMesa()">💾 Dejar abierta</button>
+  <button onclick="cancelarMesa()" style="background:#b03a2e;color:#fff">🗑️ Cancelar mesa</button>
   <button onclick="abrirDividir()">✂️ Dividir</button>
  </div>
 </div>
@@ -684,6 +685,13 @@ async function liberarMesa(){
    await sb.from("ordenes").delete().eq("id",mesaActiva.id);
  }
  salirMesa(false);
+}
+ async function cancelarMesa(){
+ if(!mesaActiva)return;
+ if(!await pedirPin())return;
+ if(mesaActiva.id)await sb.from("ordenes").delete().eq("id",mesaActiva.id);
+ salirMesa(false);
+ mostrarToast("🗑️ Mesa cancelada");
 }
 async function guardarMesa(){
  if(!mesaActiva||cargandoMesa||guardandoMesa)return;
