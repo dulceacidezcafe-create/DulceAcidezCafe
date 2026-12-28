@@ -3,6 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dulce Acidez POS</title>
 <style>
+ #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#2e4634;color:#fff;padding:14px 22px;border-radius:30px;font-weight:700;z-index:50;transition:transform .25s;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+#toast.ver{transform:translate(-50%,0)}
+.card{position:relative}
+.card.agregada{outline:3px solid #5c7a54}
+.card.agregada::after{content:"✓";position:absolute;top:8px;right:8px;background:#5c7a54;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
 *{box-sizing:border-box}
 body{font-family:-apple-system,sans-serif;background:#f3ecdd;color:#2e4634;margin:0}
 .layout{display:grid;grid-template-columns:1fr 360px;min-height:100vh}
@@ -176,6 +181,13 @@ menu.appendChild(b);
   menu.appendChild(d);
  });
 }
+ let toastTimer;
+function mostrarToast(msg){
+ toast.textContent=msg;
+ toast.classList.add("ver");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove("ver"),1600);
+}
 function elegir(i){
  seleccionado=i;let p=productos[i];
  if(p[3]=="pan"||p[3]=="cold"){confirmarAgregar();return}
@@ -194,7 +206,7 @@ let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
  if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1}).then(r=>console.log("rpc pan",r));pintarMenu()}
  orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
- cerrarOpciones();pintarTicket();
+ cerrarOpciones();pintarTicket();mostrarToast("✓ "+p[0]+" agregado · Total $"+total());
 }
 function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
 function total(){return orden.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
@@ -390,4 +402,4 @@ sb.channel("pan-vivo")
   payload=>{pan=payload.new.valor;pintarMenu()})
  .subscribe();
 cargarPan();
-</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div></body></html>
+</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div></body></html>
