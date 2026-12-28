@@ -190,7 +190,7 @@ let ventana=esIOS?null:window.open("","_blank");
  <div style="display:flex;justify-content:space-between;font-size:24px"><b>Total</b><b>$${v.total}</b></div>
  <div style="display:flex;justify-content:space-between;margin-top:8px"><span>Pago</span><span>${v.pago||""}</span></div>
  ${v.cambio?`<div style="display:flex;justify-content:space-between"><span>Cambio</span><span>$${v.cambio}</span></div>`:""}
- <p style="text-align:center;margin-top:24px">¡Gracias por venir! 🌿</p>`;
+ <p style="text-align:center;margin-top:24px">¡Gracias por su compra! 🌿</p>`;
  reciboImg.style.transform="none";
 await new Promise(r=>setTimeout(r,80));
 let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
@@ -202,7 +202,7 @@ reciboImg.style.transform="translateX(-150vw)";
  if(error){alert("No se pudo subir el recibo: "+error.message);return}
  let {data}=sb.storage.from("recibos").getPublicUrl(nombreArchivo);
  let num=(telefono||"").replace(/\D/g,"");
- let texto="🧾 Tu recibo de Dulce Acidez, ¡gracias por venir! 🌿\n"+data.publicUrl;
+ let texto="🧾 Tu recibo de Dulce Acidez, ¡Gracias por su compra! 🌿\n"+data.publicUrl;
  if(num.length>=10){
  let url="https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto);
  if(esIOS)location.href=url;
@@ -343,7 +343,7 @@ function textoTicket(v){
   (v.cliente?"\nCliente: "+v.cliente:"")+"\n"+lineas+
   "\nTOTAL: $"+v.total+"\nPago: "+v.pago+
   (v.cambio?"\nCambio: $"+v.cambio:"")+
-  "\n¡Gracias por venir! 🌿";
+  "\n¡Gracias por su compra! 🌿";
 }
 function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}function imprimirTicket(v){
  v=v||ultimaVenta;if(!v)return;
@@ -362,7 +362,7 @@ function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}functi
   <div style="display:flex;justify-content:space-between;font-size:22px"><b>Total</b><b>$${v.total}</b></div>
   <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Pago</span><span>${v.pago}</span></div>
   ${v.cambio?`<div style="display:flex;justify-content:space-between"><span>Cambio</span><span>$${v.cambio}</span></div>`:""}
-  <p style="text-align:center;margin-top:20px">¡Gracias por venir! 🌿</p>`;
+  <p style="text-align:center;margin-top:20px">¡Gracias por su compra! 🌿</p>`;
  window.print();
 }
 function ventasHoy(){
