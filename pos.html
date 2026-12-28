@@ -238,7 +238,7 @@ menu.appendChild(b);
   d.innerHTML=`<img src="${p[4]}" onerror="this.style.display='none'">
   <div class="info"><b>${p[0]}</b><div><small>${p[1]}</small></div>
   <span class="precio">$${p[2]}</span>
-  ${p[3]=="pan"?'<span class="quedan">Quedan '+(pan-panesEnOrden())+'</span>':''}</div>`;
+  ${p[3]=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>`;
   menu.appendChild(d);
  });
  avisoPan();
@@ -650,6 +650,7 @@ function seleccionarMesa(nombre){
  modalMesas.style.display="none";
  pintarBannerMesa();
  mostrarToast("🪑 "+nombre+(o?" · cuenta $"+o.total:" · cuenta nueva"));
+ cargarPanesMesas();
 }
 function pintarBannerMesa(){
  mesaBanner.style.display=mesaActiva?"block":"none";
