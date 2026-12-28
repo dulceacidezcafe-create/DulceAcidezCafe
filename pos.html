@@ -203,15 +203,17 @@ menu.appendChild(b);
 }
 function panesEnOrden(){return orden.filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.cantidad,0)}
 function disponiblesPan(){return pan-panesEnOrden()}
- function avisoPan(){
+function avisoPan(){
  if(!panCargado)return;
- if(pan>2){panAvisado=null;return}
- if(panAvisado===pan)return;
- panAvisado=pan;
+ let quedan=disponiblesPan();
+ if(quedan>2){panAvisado=null;return}
+ if(panAvisado===quedan)return;
+ panAvisado=quedan;
  setTimeout(()=>{
- mostrarToast(pan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+pan+" panes!");
- ding();
-},1700);
+  mostrarToast(quedan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+quedan+" panes!");
+  ding();
+ },1700);
+}
  let toastTimer;
 function mostrarToast(msg){
  toast.textContent=msg;
