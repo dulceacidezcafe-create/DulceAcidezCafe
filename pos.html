@@ -301,12 +301,12 @@ async function abrirCorte(){
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
 }
- async function probarConexion(){
+/* async function probarConexion(){
  const {error}=await sb.from("ordenes").insert({
   cliente:"PRUEBA",items:[],total:1,pago:"Efectivo",
   origen:"local",estado:"entregada"});
  alert(error?"❌ "+error.message:"✅ Sí conectó, revisa Supabase");
-}
+}*/
  let ordenes=[];
 async function cargarOrdenes(){
  const {data}=await sb.from("ordenes").select("*")
@@ -351,7 +351,7 @@ sb.channel("ordenes-vivo")
   payload=>{
    if(payload.new.origen=="en linea"){
     iniciarAlarma();
-setTimeout(()=>alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente")),1000);
+setTimeout(()=>alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente")),300);
    } 
    cargarOrdenes();
   })
