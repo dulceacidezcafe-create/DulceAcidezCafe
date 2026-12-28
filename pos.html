@@ -164,6 +164,13 @@ const sb=window.supabase.createClient(
  const {data}=await sb.auth.getSession();
  if(!data.session)login.style.display="block";
 }
+ async function pedirPin(){
+ let {data}=await sb.from("config").select("valor").eq("clave","pin").single();
+ let p=prompt("🔒 PIN de encargado");
+ if(p&&data&&p===data.valor)return true;
+ mostrarToast("PIN incorrecto");
+ return false;
+}
 async function entrar(){
  const {error}=await sb.auth.signInWithPassword({
   email:correo.value,password:clave.value});
