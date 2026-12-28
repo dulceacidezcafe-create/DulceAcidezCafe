@@ -233,16 +233,25 @@ vistaResumen.style.display="none";
 }
 function abierto(){let h=new Date().getHours();return h>=7&&h<24}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
- function irAResumen(){
+function irAResumen(){
  if(!carrito.length)return alert("Agrega algo primero");
- listaResumen.innerHTML=carrito.map(x=>`<div class="item">
-  <div class="row"><b>${x.cantidad} x ${x.nombre}</b><b>$${precioUnitario(x)*x.cantidad}</b></div>
-  <small>${x.opciones.map(o=>o.nombre+" +$"+o.precio).join(", ")}</small></div>`).join("");
+ pintarResumen();
+ vistaResumen.style.display="block";
+ vistaResumen.scrollTop=0;
+}
+function pintarResumen(){
+ if(!carrito.length){volverMenu();return}
+ listaResumen.innerHTML=carrito.map((x,i)=>`<div class="item">
+  <div class="row"><b>${x.nombre}</b>
+  <span><b>$${precioUnitario(x)*x.cantidad}</b>
+  <button class="quitar" onclick="quitar(${i})">Quitar</button></span></div>
+  <div>${x.opciones.map((o,j)=>`<span class="chip">${o.nombre} +$${o.precio}<button onclick="quitarOpcion(${i},${j})">×</button></span>`).join("")}</div>
+  <div class="row cantidad" style="margin-top:10px"><span>Cantidad</span>
+  <span><button onclick="cambiarCantidad(${i},-1)">−</button><b> ${x.cantidad} </b>
+  <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalResumen.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
  entregaResumen.textContent="📦 "+entrega;
  direccion.style.display=entrega.startsWith("Domicilio")?"block":"none";
- vistaResumen.style.display="block";
- vistaResumen.scrollTop=0;
 }
 function volverMenu(){vistaResumen.style.display="none"}
 async function confirmarPedido(){
