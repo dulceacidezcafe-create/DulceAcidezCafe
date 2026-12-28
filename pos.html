@@ -489,7 +489,7 @@ if(data){pan=data.valor;panCargado=true;pintarMenu()}
 }
 sb.channel("pan-vivo")
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
- payload=>{pan=payload.new.valor;panCargado=true;pintarMenu()}})
+ payload=>{pan=payload.new.valor;panCargado=true;pintarMenu()})
  .subscribe();
 cargarPan();
  document.addEventListener("visibilitychange",()=>{
