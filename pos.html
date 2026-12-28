@@ -461,7 +461,10 @@ async function cargarEntregadas(){
  · ${o.origen=="en linea"?"🌐 Tienda":"🏪 Local"} · ${o.cliente||"Sin nombre"}
 <div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")).join("<br>")}</div>
    <b>Total $${o.total}</b> · ${o.pago} ${o.pagada?"✅":"⏳"}
-   <div style="margin-top:8px"><button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button></div>
+   <div style="margin-top:8px;display:flex;gap:8px">
+ <button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button>
+ <button style="background:#efe7d2;color:#2e4634" onclick="imprimirOrden(${i},entregadasActuales)">🖨️ Reimprimir</button>
+</div>
   </div>`).join(""):"Todavía no hay entregadas hoy";
 }
 function pintarOrdenes(){
