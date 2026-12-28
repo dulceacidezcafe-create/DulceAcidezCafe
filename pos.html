@@ -67,7 +67,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <header>
 <img src="logo.png" onerror="this.style.display='none'">
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
-<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas</button>
+<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas<span id="badgeMesas"></span></button>
 </header>
 <div class="categorias" id="categorias"></div>
 <div class="grid" id="menu"></div>
@@ -247,6 +247,7 @@ function panesEnOrden(){return orden.filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.
 let panesOtrasMesas=0;
 async function cargarPanesMesas(){
  let {data}=await sb.from("ordenes").select("id,items").eq("estado","mesa");
+ badgeMesas.textContent=data&&data.length?"("+data.length+")":"";
  panesOtrasMesas=(data||[])
   .filter(o=>!mesaActiva||o.id!=mesaActiva.id)
   .reduce((s,o)=>s+(o.items||[]).filter(x=>x.tipo=="pan")
