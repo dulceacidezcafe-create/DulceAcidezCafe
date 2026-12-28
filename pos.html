@@ -584,7 +584,13 @@ async function confirmarCobroOrden(){
   pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio,
   ...(o.estado=="mesa"?{estado:"entregada",origen:"mesa"}:{})
  }).eq("id",o.id);
- if(error)return mostrarToast("Error al cobrar: "+error.message);
+  let panesVendidos=(o.items||[]).filter(x=>x.tipo=="pan")
+  .reduce((s,x)=>s+x.cantidad,0);
+ if(panesVendidos>0&&!o.pagada){
+  pan-=panesVendidos;
+  sb.rpc("ajustar_pan",{delta:-panesVendidos})
+   .then(r=>{if(r.error)mostrarToast("⚠️ Pan: "+r.error.message)});
+ }
  o.pagada=true;o.pago=metodoCobro;o.cambio=cambio;
  if(o.estado=="mesa" && mesaActiva && mesaActiva.id==o.id)salirMesa(false);
  modalCobro.style.display="none";
