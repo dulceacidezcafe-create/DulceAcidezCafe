@@ -419,15 +419,24 @@ async function datosCorte(){
    e.cantidad+=x.cantidad;e.importe+=op.precio*x.cantidad;
   });
  }));
+ let mesas={};
+ v.filter(o=>o.origen=="mesa").forEach(o=>{
+  let m=mesas[o.cliente||"Mesa"]||={ordenes:0,total:0};
+  m.ordenes++;m.total+=Number(o.total);
+ });
+ let mesasOrd=Object.entries(mesas).sort((a,b)=>
+  (parseInt(a[0].replace(/\D/g,""))||0)-(parseInt(b[0].replace(/\D/g,""))||0));
  let ordenar=obj=>Object.entries(obj).sort((a,b)=>b[1].cantidad-a[1].cantidad);
- return {v,productos:ordenar(productos),extras:ordenar(extras)};
+ return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd};
 }
 async function textoCorte(){
- let {v,productos,extras}=await datosCorte();
+ let {v,productos,extras,mesas}=await datosCorte();
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
  let lineas=productos.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
  let lineasExtras=extras.length?"\nExtras:\n"+extras.map(([n,e])=>`${e.cantidad} x ${n}  $${e.importe}`).join("\n"):"";
+ let lineasMesas=mesas.length?"\n\nPor mesa:\n"+mesas.map(([n,m])=>
+  `${n}: $${m.total} (${m.ordenes} cobro${m.ordenes>1?"s":""})`).join("\n"):"";
  return `Corte Dulce Acidez ${new Date().toLocaleDateString()}\n`+
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
  `En línea: $${suma(x=>x.origen=="en linea")}\n`+
@@ -436,12 +445,12 @@ async function textoCorte(){
  `Efectivo: $${suma(x=>x.pago=="Efectivo")}\n`+
  `Tarjeta: $${suma(x=>x.pago=="Tarjeta")}\n`+
  `Transferencia: $${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}\n`+
- `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}`;
+ `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}${lineasMesas}`;
 }
 async function abrirCorte(){
  corteTxt.innerHTML="<p>Cargando corte...</p>";
  modalCorte.style.display="block";
- let {v,productos,extras}=await datosCorte();
+ let {v,productos,extras,mesas}=await datosCorte();
  ultimoCorte=await textoCorte();
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
@@ -457,7 +466,10 @@ async function abrirCorte(){
   <div class="row" style="font-size:22px;margin:10px 0"><span>Total</span><b>$${suma(()=>true)}</b></div>
   <h4 style="margin:16px 0 4px">Por producto</h4>
   ${productos.map(fila).join("")||"<p>Sin ventas hoy</p>"}
-  ${extras.length?'<h4 style="margin:16px 0 4px">Extras</h4>'+extras.map(fila).join(""):""}`;
+  ${extras.length?'<h4 style="margin:16px 0 4px">Extras</h4>'+extras.map(fila).join(""):""}
+  ${mesas.length?'<h4 style="margin:16px 0 4px">🪑 Por mesa</h4>'+mesas.map(([n,m])=>
+   `<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
+    <span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}`;
 }
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
@@ -555,14 +567,12 @@ async function confirmarCobroOrden(){
   cambio=Number(recibidoCobro.value)-o.total;
  }
  let {error}=await sb.from("ordenes").update({
-  pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio
+  pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio,
+  ...(o.estado=="mesa"?{estado:"entregada",origen:"mesa"}:{})
  }).eq("id",o.id);
  if(error)return mostrarToast("Error al cobrar: "+error.message);
  o.pagada=true;o.pago=metodoCobro;o.cambio=cambio;
- if(o.estado=="mesa"){
-  await sb.from("ordenes").delete().eq("id",o.id);
-  if(mesaActiva && mesaActiva.id==o.id)salirMesa(false);
- }
+ if(o.estado=="mesa" && mesaActiva && mesaActiva.id==o.id)salirMesa(false);
  modalCobro.style.display="none";
  pintarOrdenes();
  mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));
