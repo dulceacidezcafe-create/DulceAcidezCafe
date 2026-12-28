@@ -224,6 +224,10 @@ function quitar(i){
  carrito.splice(i,1);pintarCarrito();actualizar();
 }
 function vaciar(){
+ carrito=[];
+pintarCarrito();
+actualizar();
+vistaResumen.style.display="none";
  carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
  carrito=[];pintarMenu();pintarCarrito();actualizar();
 }
