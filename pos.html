@@ -54,13 +54,20 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
  body>*{display:none!important}
  #areaImpresion{display:block!important;width:72mm;margin:0 auto;font-family:Georgia,serif;color:#000}
 }
+ .gridMesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.mesaCard{background:#e6edda;border:3px solid #5c7a54;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer}
+.mesaCard.ocupada{background:#f6dfc9;border-color:#c98a4b}
+.mesaCard .nombre{font-family:Georgia,serif;font-size:21px;font-weight:700}
+.mesaCard.barra{grid-column:span 2;border-radius:14px}
+#mesaBanner{display:none;background:#2e4634;color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+#mesaBanner button{background:#efe7d2;color:#2e4634;padding:7px 12px;font-size:14px}
 </style></head><body>
 <div class="layout">
 <main>
 <header>
 <img src="logo.png" onerror="this.style.display='none'">
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
-<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button>
+<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas</button>
 </header>
 <div class="categorias" id="categorias"></div>
 <div class="grid" id="menu"></div>
@@ -68,6 +75,13 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 
 <aside>
 <h2>Orden actual</h2>
+ <div id="mesaBanner">
+ <div class="row"><b id="mesaNombre"></b><span id="mesaTotal"></span></div>
+ <div style="display:flex;gap:8px;margin-top:8px">
+  <button onclick="salirMesa()">💾 Dejar abierta</button>
+  <button onclick="abrirDividir()">✂️ Dividir</button>
+ </div>
+</div>
 <input id="cliente" placeholder="Nombre del cliente">
 <input id="telefono" type="tel" inputmode="tel" placeholder="WhatsApp del cliente (opcional)">
 <div id="ticket"></div>
@@ -284,7 +298,7 @@ function pintarTicket(){
  totalTxt.textContent="$"+total();
  cobrarBtn=document.getElementById("cobrar");
  cobrarBtn.textContent="Cobrar $"+total();
- pintarCambio();
+ pintarCambio(); pintarBannerMesa();guardarMesa();
 }
 function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
 function cambiarCantidad(i,c){
@@ -316,7 +330,7 @@ let ultimaVenta=null;
 function cobrar(){
  if(!orden.length)return alert("Orden vacía");
  if(pago=="Efectivo"&&Number(recibido.value||0)<total())
-   return alert("Falta dinero, total $"+total());
+   return alert("Falta dinero, total $"+total()); if(mesaActiva)return cobrarMesa();
  ultimaVenta={fecha:new Date().toISOString(),cliente:cliente.value,
    telefono:telefono.value,items:orden,total:total(),pago,
    cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
@@ -333,6 +347,27 @@ function cobrar(){
  let panesVendidos=panesEnOrden();
 if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
  orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();pintarMenu();
+}
+ async function cobrarMesa(){
+ ultimaVenta={fecha:new Date().toISOString(),cliente:mesaActiva.nombre,
+  telefono:telefono.value,items:orden,total:total(),pago,
+  cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
+ if(mesaActiva.id){
+  await sb.from("ordenes").update({items:orden,total:total(),pago,
+   estado:"entregada",pagada:true,cambio:ultimaVenta.cambio,
+   cobrado_en:new Date().toISOString()}).eq("id",mesaActiva.id);
+ }else{
+  await sb.from("ordenes").insert({cliente:mesaActiva.nombre,telefono:telefono.value,
+   items:orden,total:total(),pago,origen:"mesa",estado:"entregada",pagada:true,
+   cambio:ultimaVenta.cambio});
+ }
+ ventas.push(ultimaVenta);localStorage.setItem("ventas",JSON.stringify(ventas));
+ ticketTxt.textContent=textoTicket(ultimaVenta);
+ modalTicket.style.display="block";
+ let panesVendidos=panesEnOrden();
+ if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos})}
+ mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
+ pintarTicket();pintarMenu();pintarBannerMesa();
 }
 function textoTicket(v){
  let lineas=v.items.map(x=>{
@@ -397,6 +432,7 @@ async function textoCorte(){
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
  `En línea: $${suma(x=>x.origen=="en linea")}\n`+
  `En local: $${suma(x=>x.origen=="local")}\n`+
+ `Mesas: $${suma(x=>x.origen=="mesa")}\n`+
  `Efectivo: $${suma(x=>x.pago=="Efectivo")}\n`+
  `Tarjeta: $${suma(x=>x.pago=="Tarjeta")}\n`+
  `Transferencia: $${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}\n`+
@@ -414,6 +450,7 @@ async function abrirCorte(){
   <div class="row"><span>Órdenes</span><b>${v.length}</b></div>
   <div class="row"><span>🌐 En línea</span><b>$${suma(x=>x.origen=="en linea")}</b></div>
   <div class="row"><span>🏪 En local</span><b>$${suma(x=>x.origen=="local")}</b></div>
+  <div class="row"><span>🪑 Mesas</span><b>$${suma(x=>x.origen=="mesa")}</b></div>
   <div class="row"><span>💵 Efectivo</span><b>$${suma(x=>x.pago=="Efectivo")}</b></div>
   <div class="row"><span>💳 Tarjeta</span><b>$${suma(x=>x.pago=="Tarjeta")}</b></div>
   <div class="row"><span>📲 Transferencia</span><b>$${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}</b></div>
@@ -546,6 +583,121 @@ sb.channel("ordenes-vivo")
    cargarOrdenes();
   })
  .subscribe();
+ let nombresMesas=JSON.parse(localStorage.getItem("nombresMesas")||'["Mesa 1","Mesa 2","Mesa 3","Mesa 4","Mesa 5","Mesa 6","Barra"]');
+let mesasAbiertas=[],mesaActiva=null,editarMesas=false,cargandoMesa=false,guardandoMesa=false;
+async function abrirMesas(){
+ modalMesas.style.display="block";
+ gridMesas.innerHTML="<p>Cargando...</p>";
+ let {data}=await sb.from("ordenes").select("*").eq("estado","mesa");
+ mesasAbiertas=data||[];pintarMesas();
+}
+function pintarMesas(){
+ gridMesas.innerHTML=nombresMesas.map((n,i)=>{
+  let o=mesasAbiertas.find(x=>x.cliente==n);
+  let mins=o?Math.floor((Date.now()-new Date(o.created_at))/60000):0;
+  if(editarMesas)return `<div class="mesaCard ${o?"ocupada":""}">
+   <input value="${n}" onchange="renombrarMesa(${i},this.value)" ${o?"disabled":""}>
+   ${o?"<small>Ocupada, no se puede editar</small>":`<button class="quitar" onclick="quitarMesa(${i})">Quitar</button>`}
+  </div>`;
+  return `<div class="mesaCard ${o?"ocupada":""} ${n=="Barra"?"barra":""}" onclick="seleccionarMesa('${n}')">
+   <div style="font-size:30px">${n=="Barra"?"🍸":"🪑"}</div>
+   <div class="nombre">${n}</div>
+   ${o?`<b>$${o.total}</b><br><small>${o.items.reduce((s,x)=>s+x.cantidad,0)} productos · ${mins} min</small>`
+      :"<small>Libre</small>"}
+  </div>`;
+ }).join("")+(editarMesas?`<div class="mesaCard" onclick="agregarMesa()"><div style="font-size:30px">➕</div><div class="nombre">Agregar</div></div>`:"");
+}
+function guardarNombresMesas(){localStorage.setItem("nombresMesas",JSON.stringify(nombresMesas))}
+function renombrarMesa(i,nuevo){if(nuevo.trim())nombresMesas[i]=nuevo.trim();guardarNombresMesas();pintarMesas()}
+function quitarMesa(i){nombresMesas.splice(i,1);guardarNombresMesas();pintarMesas()}
+function agregarMesa(){nombresMesas.push("Mesa "+(nombresMesas.length+1));guardarNombresMesas();pintarMesas()}
+function seleccionarMesa(nombre){
+ let o=mesasAbiertas.find(x=>x.cliente==nombre);
+ mesaActiva={nombre,id:o?o.id:null};
+ cargandoMesa=true;
+ orden=o?JSON.parse(JSON.stringify(o.items)):[];
+ cliente.value="";telefono.value="";
+ pintarTicket();pintarMenu();
+ cargandoMesa=false;
+ modalMesas.style.display="none";
+ pintarBannerMesa();
+ mostrarToast("🪑 "+nombre+(o?" · cuenta $"+o.total:" · cuenta nueva"));
+}
+function pintarBannerMesa(){
+ mesaBanner.style.display=mesaActiva?"block":"none";
+ if(mesaActiva){mesaNombre.textContent="🪑 "+mesaActiva.nombre;mesaTotal.textContent="$"+total()}
+}
+function salirMesa(){
+ mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
+ pintarTicket();pintarMenu();pintarBannerMesa();
+ mostrarToast("💾 Cuenta guardada");
+}
+async function guardarMesa(){
+ if(!mesaActiva||cargandoMesa||guardandoMesa)return;
+ guardandoMesa=true;
+ if(!orden.length){
+  if(mesaActiva.id){await sb.from("ordenes").delete().eq("id",mesaActiva.id);mesaActiva.id=null}
+ }else if(mesaActiva.id){
+  await sb.from("ordenes").update({items:orden,total:total()}).eq("id",mesaActiva.id);
+ }else{
+  let {data,error}=await sb.from("ordenes").insert({
+   cliente:mesaActiva.nombre,items:orden,total:total(),
+   pago:"Efectivo",origen:"mesa",estado:"mesa",pagada:false
+  }).select().single();
+  if(!error&&data)mesaActiva.id=data.id;
+ }
+ guardandoMesa=false;
+}
+ let metodoDividir="Efectivo";
+function abrirDividir(){
+ if(!orden.length)return mostrarToast("La cuenta está vacía");
+ listaDividir.innerHTML=orden.flatMap((x,i)=>
+  Array.from({length:x.cantidad},()=>`
+  <label class="opcion"><input type="checkbox" class="chkDividir" data-i="${i}" onchange="pintarTotalDividir()">
+  <span><b>${x.nombre}</b>${x.opciones.length?"<br><small>"+x.opciones.map(o=>o.nombre).join(", ")+"</small>":""}</span>
+  <span class="extra">$${precioUnitario(x)}</span></label>`)).join("");
+ totalDividir.textContent="$0";recibidoDividir.value="";
+ modalDividir.style.display="block";
+}
+function seleccionDividir(){
+ let sel={};
+ document.querySelectorAll(".chkDividir:checked").forEach(c=>sel[c.dataset.i]=(sel[c.dataset.i]||0)+1);
+ return sel;
+}
+function pintarTotalDividir(){
+ let sel=seleccionDividir();
+ totalDividir.textContent="$"+Object.entries(sel).reduce((s,[i,c])=>s+precioUnitario(orden[i])*c,0);
+}
+function elegirMetodoDividir(b){
+ metodoDividir=b.dataset.metodo;
+ document.querySelectorAll("#pagosDividir button").forEach(x=>x.classList.remove("activo"));
+ b.classList.add("activo");
+ recibidoDividir.style.display=metodoDividir=="Efectivo"?"block":"none";
+}
+async function confirmarDividir(){
+ let sel=seleccionDividir();
+ let items=Object.entries(sel).map(([i,c])=>({...orden[i],cantidad:c}));
+ if(!items.length)return mostrarToast("Marca al menos un producto");
+ let tot=items.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0);
+ if(metodoDividir=="Efectivo"&&Number(recibidoDividir.value||0)<tot)
+  return mostrarToast("Falta dinero, total $"+tot);
+ let cambio=metodoDividir=="Efectivo"?Number(recibidoDividir.value)-tot:0;
+ let {error}=await sb.from("ordenes").insert({
+  cliente:mesaActiva.nombre,items,total:tot,pago:metodoDividir,
+  origen:"mesa",estado:"entregada",pagada:true,cambio});
+ if(error)return mostrarToast("Error: "+error.message);
+ let panes=items.filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.cantidad,0);
+ if(panes>0){pan-=panes;sb.rpc("ajustar_pan",{delta:-panes})}
+ Object.entries(sel).forEach(([i,c])=>orden[i].cantidad-=c);
+ orden=orden.filter(x=>x.cantidad>0);
+ ultimaVenta={fecha:new Date().toISOString(),cliente:mesaActiva.nombre,
+  telefono:telefono.value,items,total:tot,pago:metodoDividir,cambio};
+ modalDividir.style.display="none";
+ if(!orden.length){let n=mesaActiva.nombre;salirMesa();mostrarToast("✅ "+n+" liquidada")}
+ else{pintarTicket();pintarMenu()}
+ ticketTxt.textContent=textoTicket(ultimaVenta);
+ modalTicket.style.display="block";
+}
 cargarOrdenes();
 pintarMenu();pintarTicket();
 let audioCtx=null,alarma=null;
@@ -589,4 +741,26 @@ cargarPan();
 });
 window.addEventListener("pageshow",()=>cargarPan());
 setInterval(()=>{if(!document.hidden)cargarPan()},30000);
-</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div><div id="areaImpresion"></div></body></html>
+</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div><div id="areaImpresion"></div><div id="modalMesas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35" onclick="if(event.target==this)this.style.display='none'">
+<div class="hoja">
+ <div class="row"><h3>Mesas</h3>
+ <span><button onclick="editarMesas=!editarMesas;pintarMesas()" style="background:#efe7d2;color:#2e4634">✏️ Editar</button>
+ <button onclick="modalMesas.style.display='none'">Cerrar</button></span></div>
+ <div id="gridMesas" class="gridMesas"></div>
+</div></div>
+
+<div id="modalDividir" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45">
+<div class="hoja">
+ <h3>✂️ Dividir cuenta</h3>
+ <p><small>Marca los productos que paga esta persona</small></p>
+ <div id="listaDividir"></div>
+ <div class="row" style="font-size:20px;margin:12px 0"><span>A cobrar</span><b id="totalDividir">$0</b></div>
+ <div class="pagos" id="pagosDividir">
+  <button data-metodo="Efectivo" class="activo" onclick="elegirMetodoDividir(this)">💵 Efectivo</button>
+  <button data-metodo="Tarjeta" onclick="elegirMetodoDividir(this)">💳 Tarjeta</button>
+  <button data-metodo="Transferencia" onclick="elegirMetodoDividir(this)">📲 Transfer.</button>
+ </div>
+ <input id="recibidoDividir" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?">
+ <button style="width:100%;padding:16px" onclick="confirmarDividir()">Cobrar esta parte</button>
+ <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDividir.style.display='none'">Cancelar</button>
+</div></div></body></html>
