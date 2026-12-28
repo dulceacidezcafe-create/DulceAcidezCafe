@@ -73,7 +73,7 @@ small{color:#7a8577}
 <div class="grid" id="menu"></div>
 
 <h2>Tu pedido</h2>
-<input type="text" id="nombre" placeholder="Tu nombre">
+<input type="text" id="nombre" placeholder="Tu nombre"><input id="telefono" type="tel" inputmode="tel" placeholder="Tu WhatsApp (pa' tu recibo)">
 <input type="text" id="direccion" placeholder="Dirección si es domicilio" style="display:none">
 <select id="pago">
 <option>Contra entrega: efectivo</option>
@@ -101,8 +101,11 @@ small{color:#7a8577}
 <small style="color:#e6edda" id="tiempoBarra"></small></div>
 <button onclick="ordenar()">Ordenar →</button>
 </div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const sb=window.supabase.createClient(
+ "https://xqzztaawsqzpiugziynt.supabase.co",
+ "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhxenp0YWF3c3F6cGl1Z3ppeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDI4ODEsImV4cCI6MjExMzk3ODg4MX0.w6g5LzOJqABk5nD-mtPgZZA1bd5Kzc9sx6w1NvH3G0c");
 const productos=[
 ["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
 ["Origami","300 ml",80,"metodo","metodo.jpg","Café"],["V60","300 ml",80,"metodo","metodo.jpg","Café"],
@@ -208,11 +211,16 @@ function vaciar(){
 }
 function abierto(){let h=new Date().getHours();return h>=7&&h<14}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
-function ordenar(){
+async function ordenar(){
  if(!carrito.length)return alert("Agrega algo primero");
  if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
  let lineas=carrito.map(x=>`- ${x.cantidad} x ${x.nombre} ${x.opciones.map(o=>o.nombre).join(", ")} $${precioUnitario(x)*x.cantidad}`).join("\n");
  let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
+ await sb.from("ordenes").insert({
+  cliente:nombre.value, telefono:telefono.value,
+  items:carrito, total:total(), pago:pago.value,
+  origen:"en linea", estado:"nueva"
+ });
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 pintarMenu();actualizar();
