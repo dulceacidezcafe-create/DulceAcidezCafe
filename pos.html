@@ -101,6 +101,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div class="row"><h3>Órdenes</h3><button onclick="modalOrdenes.style.display='none'">Cerrar</button></div>
 <div id="listaOrdenes"></div>
 </div></div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const sb=window.supabase.createClient(
  "https://xqzztaawsqzpiugziynt.supabase.co",
@@ -119,6 +120,34 @@ let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
  b.onclick=()=>{categoria=c;document.querySelectorAll(".categorias button").forEach(x=>x.classList.remove("activo"));b.classList.add("activo");pintarMenu()};
  categorias.appendChild(b);
 });
+ async function compartirRecibo(v){
+ reciboImg.innerHTML=`
+ <div style="text-align:center">
+  <img src="logo.png" style="width:84px;height:84px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
+  <h2 style="margin:8px 0 2px">Dulce Acidez</h2>
+  <small>${new Date(v.fecha).toLocaleString()}</small>
+  ${v.cliente?`<div>Cliente: <b>${v.cliente}</b></div>`:""}
+ </div>
+ <hr style="border:0;border-top:2px dashed #cbbf9d;margin:18px 0">
+ ${v.items.map(x=>`<div style="display:flex;justify-content:space-between;margin:10px 0">
+   <span>${x.cantidad} x ${x.nombre}${x.opciones.map(o=>`<br><small>+ ${o.nombre}</small>`).join("")}</span>
+   <b>$${precioUnitario(x)*x.cantidad}</b></div>`).join("")}
+ <hr style="border:0;border-top:2px dashed #cbbf9d;margin:18px 0">
+ <div style="display:flex;justify-content:space-between;font-size:24px"><b>Total</b><b>$${v.total}</b></div>
+ <div style="display:flex;justify-content:space-between;margin-top:8px"><span>Pago</span><span>${v.pago||""}</span></div>
+ ${v.cambio?`<div style="display:flex;justify-content:space-between"><span>Cambio</span><span>$${v.cambio}</span></div>`:""}
+ <p style="text-align:center;margin-top:24px">¡Gracias por venir! 🌿</p>`;
+ let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
+ canvas.toBlob(async blob=>{
+  let archivo=new File([blob],"recibo-dulce-acidez.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+   await navigator.share({files:[archivo],title:"Recibo Dulce Acidez"});
+  }else{
+   let a=document.createElement("a");
+   a.href=URL.createObjectURL(blob);a.download="recibo-dulce-acidez.png";a.click();
+  }
+ });
+}
 function pintarMenu(){
  menu.innerHTML="";let b=document.createElement("button");
 b.textContent="🥖 + Pan";
@@ -230,13 +259,7 @@ function textoTicket(v){
   (v.cambio?"\nCambio: $"+v.cambio:"")+
   "\n¡Gracias por venir! 🌿";
 }
-function enviarTicket(){
- let num=ultimaVenta.telefono.replace(/\D/g,"");
- let url=num.length>=10
-  ?"https://wa.me/52"+num.slice(-10)+"?text="
-  :"https://wa.me/?text=";
- window.open(url+encodeURIComponent(textoTicket(ultimaVenta)),"_blank");
-}
+function enviarTicket(){compartirRecibo(ultimaVenta)}
 function ventasHoy(){
  let hoy=new Date().toDateString();
  return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
@@ -310,7 +333,7 @@ function reciboOrden(id){
         total:o.total,pago:o.pago,cambio:o.cambio||0};
  let num=(o.telefono||"").replace(/\D/g,"");
  let url=num.length>=10?"https://wa.me/52"+num.slice(-10)+"?text=":"https://wa.me/?text=";
- window.open(url+encodeURIComponent(textoTicket(v)),"_blank");
+compartirRecibo(v);
 }
 function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";cargarOrdenes()}
 sb.channel("ordenes-vivo")
@@ -359,4 +382,4 @@ sb.channel("pan-vivo")
   payload=>{pan=payload.new.valor;pintarMenu()})
  .subscribe();
 cargarPan();
-</script></body></html>
+</script><div id="reciboImg" style="position:absolute;left:-9999px;top:0;width:420px;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div></body></html>
