@@ -498,6 +498,7 @@ function mandarCorte(){
 async function cargarOrdenes(){
  const {data}=await sb.from("ordenes").select("*")
   .neq("estado","entregada")
+  .neq("estado","mesa")
   .order("created_at",{ascending:false});
  ordenes=data||[];
  badge.textContent=ordenes.length?"("+ordenes.length+")":"";
