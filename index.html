@@ -56,7 +56,7 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 
 <header>
 <img src="logo.png" alt="Dulce Acidez" onerror="this.style.display='none'">
-<div>
+<>
 <h1>Dulce Acidez</h1>
 <p>📍 Calle Epicuro #8<br>Colinas del Rosario, Tequila</p>
 <p>🕐 <span id="estado"></span></p>
@@ -105,6 +105,14 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 <option>Tarjeta al recoger</option>
 </select>
 <button style="width:100%;padding:16px;margin-top:14px" onclick="confirmarPedido()">Confirmar pedido →</button>
+</div>
+ <div id="vistaConfirmacion" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:40;overflow:auto;padding:28px 18px;text-align:center">
+<div style="font-size:64px">✅</div>
+<h2>¡Pedido recibido!</h2>
+<p id="confirmacionTxt" style="font-size:18px"></p>
+<p><small>Te avisamos cuando esté listo 🌿</small></p>
+<a href="https://wa.me/523351406701?text=Hola%2C%20tengo%20una%20duda%20con%20mi%20pedido" target="_blank" style="display:block;background:#25D366;color:#fff;padding:15px;border-radius:14px;font-weight:700;text-decoration:none;margin:22px 0 10px">¿Dudas? Escríbenos por WhatsApp</a>
+<button style="width:100%;padding:15px" onclick="vistaConfirmacion.style.display='none'">Volver al menú</button>
 </div>
 <div class="bar">
 <div><div id="resumen">0 productos</div><div class="total" id="totalBarra">Total $0</div>
@@ -246,10 +254,15 @@ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $$
   items:carrito, total:total(), pago:pago.value,
   origen:"en linea", estado:"nueva"
  });
+ confirmacionTxt.innerHTML="Gracias <b>"+(nombre.value||"")+"</b><br>Total: <b>$"+total()+"</b><br>Listo en aprox. <b>"+tiempo()+" min</b> · "+entrega;
+vistaConfirmacion.style.display="block";
+carrito=[];
+pintarCarrito();
+vistaResumen.style.display="none";
  carrito=[];
 pintarCarrito();
 vistaResumen.style.display="none";
- location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
+ //location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 pintarMenu();actualizar();
  async function cargarPan(){
