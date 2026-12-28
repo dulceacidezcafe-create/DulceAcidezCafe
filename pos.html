@@ -46,7 +46,6 @@ small{color:#7a8577}
 <header>
 <img src="logo.png" onerror="this.style.display='none'">
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
-<button onclick="probarConexion()">Probar conexión</button>
 <button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button>
 </header>
 <div class="categorias" id="categorias"></div>
@@ -287,16 +286,39 @@ function reciboOrden(id){
  let url=num.length>=10?"https://wa.me/52"+num.slice(-10)+"?text=":"https://wa.me/?text=";
  window.open(url+encodeURIComponent(textoTicket(v)),"_blank");
 }
-function abrirOrdenes(){modalOrdenes.style.display="block";cargarOrdenes()}
+function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";cargarOrdenes()}
 sb.channel("ordenes-vivo")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"ordenes"},
   payload=>{
-   if(payload.new.origen=="en linea"){
+   if(payload.new.origen=="en linea")iniciarAlarma();{
      alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente"));
-   }
+   } 
    cargarOrdenes();
   })
  .subscribe();
 cargarOrdenes();
 pintarMenu();pintarTicket();
+ let audioCtx=null,alarma=null;
+document.addEventListener("click",()=>{
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state=="suspended")audioCtx.resume();
+},{once:false});
+function ding(){
+ if(!audioCtx)return;
+ [880,1174,1568].forEach((f,i)=>{
+  let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
+  let t=audioCtx.currentTime+i*0.18;
+  g.gain.setValueAtTime(0.25,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+  o.start(t);o.stop(t+0.4);
+ });
+}
+function iniciarAlarma(){
+ ding();
+ if(!alarma)alarma=setInterval(ding,4000);
+}
+function pararAlarma(){
+ clearInterval(alarma);alarma=null;
+}
 </script></body></html>
