@@ -146,7 +146,8 @@ function elegir(i){
 function cerrarOpciones(){modalOpciones.style.display="none"}
 function confirmarAgregar(){
  let p=productos[seleccionado],opciones=[];
- let f=document.getElementById("opFlash"),e=document.getElementById("opExotico");
+let f=p[3]=="metodo"?document.getElementById("opFlash"):null;
+let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
  if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1}).then(r=>console.log("rpc pan",r));pintarMenu()}
