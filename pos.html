@@ -210,7 +210,7 @@ await new Promise(r=>setTimeout(r,80));
 let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
 reciboImg.style.transform="translateX(-150vw)";
  canvas.toBlob(async blob=>{
- let nombreArchivo=Date.now()+".png";
+ let nombreArchivo=crypto.randomUUID()+".png";
  let {error}=await sb.storage.from("recibos")
   .upload(nombreArchivo,blob,{contentType:"image/png"});
  if(error){alert("No se pudo subir el recibo: "+error.message);return}
