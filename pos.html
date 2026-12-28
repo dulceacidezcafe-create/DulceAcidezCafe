@@ -368,26 +368,28 @@ sb.channel("ordenes-vivo")
  .subscribe();
 cargarOrdenes();
 pintarMenu();pintarTicket();
- let audioCtx=null,alarma=null;
-document.addEventListener("click",()=>{
+let audioCtx=null,alarma=null;
+function desbloquearAudio(){
  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state=="suspended")audioCtx.resume();
-},{once:false});
-function ding(){
- if(!audioCtx)return;
- if(audioCtx.state=="suspended")audioCtx.resume();
+}
+document.addEventListener("click",desbloquearAudio);
+async function ding(){
+ if(!audioCtx){mostrarToast("Sin audio, toca la pantalla");return}
+ await audioCtx.resume();
  [880,1174,1568].forEach((f,i)=>{
   let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="triangle";
   o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
   let t=audioCtx.currentTime+i*0.18;
-  g.gain.setValueAtTime(0.25,t);
+  g.gain.setValueAtTime(0.4,t);
   g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
   o.start(t);o.stop(t+0.4);
  });
 }
 function iniciarAlarma(){
  ding();
- if(!alarma)alarma=setInterval(ding,4000);
+ if(!alarma)alarma=setInterval(ding,3000);
 }
 function pararAlarma(){
  clearInterval(alarma);alarma=null;
