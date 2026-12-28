@@ -294,14 +294,14 @@ function cobrar(){
  sb.from("ordenes").insert({
  cliente:ultimaVenta.cliente, telefono:ultimaVenta.telefono,
  items:ultimaVenta.items, total:ultimaVenta.total,
- pago:ultimaVenta.pago, origen:"local", estado:"entregada",
+ pago:ultimaVenta.pago, origen:"local", estado:"entregada",pagada:true,
  cambio:ultimaVenta.cambio
 }).then(({error})=>{if(error)console.log(error)});
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
  let panesVendidos=panesEnOrden();
 if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos})}
- orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();
+ orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();pintarMenu();
 }
 function textoTicket(v){
  let lineas=v.items.map(x=>{
