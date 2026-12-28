@@ -75,16 +75,6 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 <div class="categorias" id="categorias"></div>
 <h2>Menú</h2>
 <div class="grid" id="menu"></div>
-
-<h2>Tu pedido</h2>
-<input type="text" id="nombre" placeholder="Tu nombre"><input id="telefono" type="tel" inputmode="tel" placeholder="Tu WhatsApp (pa' tu recibo)">
-<input type="text" id="direccion" placeholder="Dirección si es domicilio" style="display:none">
-<select id="pago">
-<option>Contra entrega: efectivo</option>
-<option>Transferencia (te mando comprobante por WhatsApp)</option>
-<option>Tarjeta al recoger</option>
-</select>
-
 <div id="modalOpciones" onclick="if(event.target==this)cerrarOpciones()">
 <div class="hoja">
 <div class="row"><h3 id="tituloOpciones"></h3><button onclick="cerrarOpciones()">Cerrar</button></div>
@@ -98,12 +88,28 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 <div id="listaCarrito"></div>
 <h3 id="totalCarrito"></h3>
 <button onclick="vaciar()">Vaciar carrito</button>
+<button style="width:100%;padding:15px;margin-top:10px" onclick="cerrarCarrito();irAResumen()">Ir al resumen →</button>
 </div></div>
-
+<div id="vistaResumen" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:30;overflow:auto;padding:18px">
+<button onclick="volverMenu()">← Volver al menú</button>
+<h2>Resumen de tu pedido</h2>
+<div id="listaResumen"></div>
+<h3 id="totalResumen"></h3>
+<p id="entregaResumen"></p>
+<h2>Tu pedido</h2>
+<input type="text" id="nombre" placeholder="Tu nombre"><input id="telefono" type="tel" inputmode="tel" placeholder="Tu WhatsApp (pa' tu recibo)">
+<input type="text" id="direccion" placeholder="Dirección si es domicilio" style="display:none">
+<select id="pago">
+<option>Contra entrega: efectivo</option>
+<option>Transferencia (te mando comprobante por WhatsApp)</option>
+<option>Tarjeta al recoger</option>
+</select>
+<button style="width:100%;padding:16px;margin-top:14px" onclick="confirmarPedido()">Confirmar pedido →</button>
+</div>
 <div class="bar">
 <div><div id="resumen">0 productos</div><div class="total" id="totalBarra">Total $0</div>
 <small style="color:#e6edda" id="tiempoBarra"></small></div>
-<button onclick="ordenar()">Ordenar →</button>
+<button onclick="irAResumen()">Ver resumen →</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -215,7 +221,19 @@ function vaciar(){
 }
 function abierto(){let h=new Date().getHours();return h>=7&&h<24}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
-async function ordenar(){
+ function irAResumen(){
+ if(!carrito.length)return alert("Agrega algo primero");
+ listaResumen.innerHTML=carrito.map(x=>`<div class="item">
+  <div class="row"><b>${x.cantidad} x ${x.nombre}</b><b>$${precioUnitario(x)*x.cantidad}</b></div>
+  <small>${x.opciones.map(o=>o.nombre+" +$"+o.precio).join(", ")}</small></div>`).join("");
+ totalResumen.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
+ entregaResumen.textContent="📦 "+entrega;
+ direccion.style.display=entrega.startsWith("Domicilio")?"block":"none";
+ vistaResumen.style.display="block";
+ vistaResumen.scrollTop=0;
+}
+function volverMenu(){vistaResumen.style.display="none"}
+async function confirmarPedido(){
  if(!carrito.length)return alert("Agrega algo primero");
  if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
  let lineas=carrito.map(x=>`- ${x.cantidad} x ${x.nombre} ${x.opciones.map(o=>o.nombre).join(", ")} $${precioUnitario(x)*x.cantidad}`).join("\n");
