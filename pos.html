@@ -669,18 +669,21 @@ async function liberarMesa(){
 async function guardarMesa(){
  if(!mesaActiva||cargandoMesa||guardandoMesa)return;
  guardandoMesa=true;
- if(!orden.length){
-  if(mesaActiva.id){await sb.from("ordenes").delete().eq("id",mesaActiva.id);mesaActiva.id=null}
- }else if(mesaActiva.id){
-  await sb.from("ordenes").update({items:orden,total:total()}).eq("id",mesaActiva.id);
- }else{
-  let {data,error}=await sb.from("ordenes").insert({
-   cliente:mesaActiva.nombre,items:orden,total:total(),
-   pago:"Efectivo",origen:"mesa",estado:"mesa",pagada:false
-  }).select().single();
-  if(!error&&data)mesaActiva.id=data.id;
- }
- guardandoMesa=false;
+ try{
+  let r;
+  if(!orden.length){
+   if(mesaActiva.id){r=await sb.from("ordenes").delete().eq("id",mesaActiva.id);mesaActiva.id=null}
+  }else if(mesaActiva.id){
+   r=await sb.from("ordenes").update({items:orden,total:total()}).eq("id",mesaActiva.id);
+  }else{
+   r=await sb.from("ordenes").insert({
+    cliente:mesaActiva.nombre,items:orden,total:total(),
+    pago:"Efectivo",origen:"mesa",estado:"mesa",pagada:false
+   }).select().single();
+   if(!r.error&&r.data)mesaActiva.id=r.data.id;
+  }
+  if(r&&r.error)mostrarToast("⚠️ "+r.error.message);
+ }finally{guardandoMesa=false}
 }
  let metodoDividir="Efectivo";
 function abrirDividir(){
