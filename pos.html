@@ -687,6 +687,11 @@ function pintarMesas(){
 function guardarNombresMesas(){localStorage.setItem("nombresMesas",JSON.stringify(nombresMesas))}
 function renombrarMesa(i,nuevo){if(nuevo.trim())nombresMesas[i]=nuevo.trim();guardarNombresMesas();pintarMesas()}
 function quitarMesa(i){nombresMesas.splice(i,1);guardarNombresMesas();pintarMesas()}
+ async function toggleEditarMesas(){
+ if(!editarMesas && !await pedirPin())return;
+ editarMesas=!editarMesas;
+ pintarMesas();
+}
 function agregarMesa(){nombresMesas.push("Mesa "+(nombresMesas.length+1));guardarNombresMesas();pintarMesas()}
 function seleccionarMesa(nombre){
  let o=mesasAbiertas.find(x=>x.cliente==nombre);
@@ -838,7 +843,7 @@ setInterval(()=>{if(!document.hidden)cargarPan()},30000);
 </script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div><div id="areaImpresion"></div><div id="modalMesas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
  <div class="row"><h3>Mesas</h3>
- <span><button onclick="editarMesas=!editarMesas;pintarMesas()" style="background:#efe7d2;color:#2e4634">✏️ Editar</button>
+<span><button onclick="toggleEditarMesas()" style="background:#efe7d2;color:#2e4634">✏️ Editar</button>
  <button onclick="modalMesas.style.display='none'">Cerrar</button></span></div>
  <div id="gridMesas" class="gridMesas"></div>
 </div></div>
