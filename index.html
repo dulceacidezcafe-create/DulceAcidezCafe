@@ -246,6 +246,9 @@ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $$
   items:carrito, total:total(), pago:pago.value,
   origen:"en linea", estado:"nueva"
  });
+ carrito=[];
+pintarCarrito();
+vistaResumen.style.display="none";
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 pintarMenu();actualizar();
