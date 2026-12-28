@@ -332,11 +332,11 @@ function cambiarCantidad(i,c){
 }
 function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
  async function sumarPan(){
+   if(!await pedirPin())return;
  let n=+prompt("¿Cuántos panes llegaron?","6");
  if(!n||n<0)return;
  pan+=n;
  let r=await sb.rpc("ajustar_pan",{delta:n});
- console.log("rpc sumar",r);
  pintarMenu();
 }
 function elegirPago(b){
