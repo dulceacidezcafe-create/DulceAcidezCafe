@@ -209,7 +209,7 @@ function vaciar(){
  carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
  carrito=[];refrescarPan();actualizar();pintarCarrito();
 }
-function abierto(){let h=new Date().getHours();return h>=7&&h<14}
+function abierto(){let h=new Date().getHours();return h>=7&&h<22}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
 async function ordenar(){
  if(!carrito.length)return alert("Agrega algo primero");
