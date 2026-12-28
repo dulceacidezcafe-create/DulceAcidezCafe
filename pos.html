@@ -120,7 +120,7 @@ let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
  b.onclick=()=>{categoria=c;document.querySelectorAll(".categorias button").forEach(x=>x.classList.remove("activo"));b.classList.add("activo");pintarMenu()};
  categorias.appendChild(b);
 });
- async function compartirRecibo(v){
+async function compartirRecibo(v,telefono){
  reciboImg.innerHTML=`
  <div style="text-align:center">
   <img src="logo.png" style="width:84px;height:84px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
@@ -139,14 +139,19 @@ let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
  <p style="text-align:center;margin-top:24px">¡Gracias por venir! 🌿</p>`;
  let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
  canvas.toBlob(async blob=>{
-  let archivo=new File([blob],"recibo-dulce-acidez.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[archivo]})){
-   await navigator.share({files:[archivo],title:"Recibo Dulce Acidez"});
-  }else{
-   let a=document.createElement("a");
-   a.href=URL.createObjectURL(blob);a.download="recibo-dulce-acidez.png";a.click();
-  }
- });
+ let nombreArchivo=Date.now()+".png";
+ let {error}=await sb.storage.from("recibos")
+  .upload(nombreArchivo,blob,{contentType:"image/png"});
+ if(error){alert("No se pudo subir el recibo: "+error.message);return}
+ let {data}=sb.storage.from("recibos").getPublicUrl(nombreArchivo);
+ let num=(telefono||"").replace(/\D/g,"");
+ let texto="🧾 Tu recibo de Dulce Acidez, ¡gracias por venir! 🌿\n"+data.publicUrl;
+ if(num.length>=10){
+  window.open("https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto),"_blank");
+ }else{
+  alert("Recibo listo, pero no hay WhatsApp registrado:\n"+data.publicUrl);
+ }
+});
 }
 function pintarMenu(){
  menu.innerHTML="";let b=document.createElement("button");
@@ -259,7 +264,7 @@ function textoTicket(v){
   (v.cambio?"\nCambio: $"+v.cambio:"")+
   "\n¡Gracias por venir! 🌿";
 }
-function enviarTicket(){compartirRecibo(ultimaVenta)}
+function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}
 function ventasHoy(){
  let hoy=new Date().toDateString();
  return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
