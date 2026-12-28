@@ -219,7 +219,10 @@ async function ordenar(){
  if(!carrito.length)return alert("Agrega algo primero");
  if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
  let lineas=carrito.map(x=>`- ${x.cantidad} x ${x.nombre} ${x.opciones.map(o=>o.nombre).join(", ")} $${precioUnitario(x)*x.cantidad}`).join("\n");
- let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
+let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
+ let panes=carrito.filter(x=>x.tipo=="pan")
+  .reduce((s,x)=>s+x.cantidad,0);
+ if(panes>0)await sb.rpc("ajustar_pan",{delta:-panes});
  await sb.from("ordenes").insert({
   cliente:nombre.value, telefono:telefono.value,
   items:carrito, total:total(), pago:pago.value,
@@ -228,4 +231,14 @@ async function ordenar(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 pintarMenu();actualizar();
+ async function cargarPan(){
+ const {data}=await sb.from("config").select("valor")
+  .eq("clave","pan_stock").single();
+ if(data){pan=data.valor;pintarMenu()}
+}
+sb.channel("pan-vivo")
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
+  payload=>{pan=payload.new.valor;pintarMenu()})
+ .subscribe();
+cargarPan();
 </script></body></html>
