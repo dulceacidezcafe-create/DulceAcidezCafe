@@ -559,6 +559,10 @@ async function confirmarCobroOrden(){
  }).eq("id",o.id);
  if(error)return mostrarToast("Error al cobrar: "+error.message);
  o.pagada=true;o.pago=metodoCobro;o.cambio=cambio;
+ if(o.estado=="mesa"){
+  await sb.from("ordenes").delete().eq("id",o.id);
+  if(mesaActiva && mesaActiva.id==o.id)salirMesa(false);
+ }
  modalCobro.style.display="none";
  pintarOrdenes();
  mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));
@@ -627,10 +631,16 @@ function pintarBannerMesa(){
  mesaBanner.style.display=mesaActiva?"block":"none";
  if(mesaActiva){mesaNombre.textContent="🪑 "+mesaActiva.nombre;mesaTotal.textContent="$"+total()}
 }
-function salirMesa(){
+function salirMesa(avisar=true){
  mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
  pintarTicket();pintarMenu();pintarBannerMesa();
- mostrarToast("💾 Cuenta guardada");
+ if(avisar) mostrarToast("💾 Cuenta guardada");
+}
+async function liberarMesa(){
+ if(mesaActiva && mesaActiva.id){
+   await sb.from("ordenes").delete().eq("id",mesaActiva.id);
+ }
+ salirMesa(false);
 }
 async function guardarMesa(){
  if(!mesaActiva||cargandoMesa||guardandoMesa)return;
@@ -693,7 +703,7 @@ async function confirmarDividir(){
  ultimaVenta={fecha:new Date().toISOString(),cliente:mesaActiva.nombre,
   telefono:telefono.value,items,total:tot,pago:metodoDividir,cambio};
  modalDividir.style.display="none";
- if(!orden.length){let n=mesaActiva.nombre;salirMesa();mostrarToast("✅ "+n+" liquidada")}
+ if(!orden.length){let n=mesaActiva.nombre;await liberarMesa();mostrarToast("✅ "+n+" liquidada")}
  else{pintarTicket();pintarMenu()}
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
