@@ -106,11 +106,29 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div class="row"><h3>Órdenes</h3><button onclick="modalOrdenes.style.display='none'">Cerrar</button></div>
 <div id="listaOrdenes"></div>
 </div></div>
+ <div id="login" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:100;padding:40px 22px">
+<h2 style="font-family:Georgia,serif">🔐 Dulce Acidez POS</h2>
+<input id="correo" type="email" placeholder="Correo">
+<input id="clave" type="password" placeholder="Contraseña">
+<button style="width:100%;padding:16px;margin-top:10px" onclick="entrar()">Entrar</button>
+<p id="loginError" style="color:#c0392b"></p>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const sb=window.supabase.createClient(
  "https://xqzztaawsqzpiugziynt.supabase.co",
  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhxenp0YWF3c3F6cGl1Z3ppeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDI4ODEsImV4cCI6MjExMzk3ODg4MX0.w6g5LzOJqABk5nD-mtPgZZA1bd5Kzc9sx6w1NvH3G0c");
+ async function revisarSesion(){
+ const {data}=await sb.auth.getSession();
+ if(!data.session)login.style.display="block";
+}
+async function entrar(){
+ const {error}=await sb.auth.signInWithPassword({
+  email:correo.value,password:clave.value});
+ if(error)loginError.textContent="❌ "+error.message;
+ else location.reload();
+}
+revisarSesion();
 const productos=[
 ["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
 ["Origami","300 ml",80,"metodo","metodo.jpg","Café"],["V60","300 ml",80,"metodo","metodo.jpg","Café"],
