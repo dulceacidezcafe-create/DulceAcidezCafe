@@ -101,6 +101,22 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40">
+ <div class="hoja">
+  <h3 id="tituloCobro">Cobrar</h3>
+  <div class="pagos">
+   <button data-metodo="Efectivo" onclick="elegirMetodoCobro(this)">💵 Efectivo</button>
+   <button data-metodo="Tarjeta" onclick="elegirMetodoCobro(this)">💳 Tarjeta</button>
+   <button data-metodo="Transferencia" onclick="elegirMetodoCobro(this)">📲 Transfer.</button>
+  </div>
+  <div id="zonaRecibidoCobro">
+   <input id="recibidoCobro" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?" oninput="pintarCambioCobro()">
+   <div class="row"><span>Cambio</span><b id="cambioCobro">$0</b></div>
+  </div>
+  <button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarCobroOrden()">Confirmar cobro</button>
+  <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalCobro.style.display='none'">Cancelar</button>
+ </div>
+</div>
  <div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30">
  <div class="hoja">
   <h3>Órdenes</h3>
@@ -417,25 +433,39 @@ async function cambiarEstado(id,estado){
  await sb.from("ordenes").update({estado}).eq("id",id);
  cargarOrdenes();
 }
- async function cobrarOrden(i){
- let o=ordenes[i];
- let def=(o.pago||"").includes("Transfer")?"3":(o.pago||"").includes("Tarjeta")?"2":"1";
- let m=prompt("Método de pago:\n1 Efectivo\n2 Tarjeta\n3 Transferencia",def);
- if(!m)return;
- let metodo={"1":"Efectivo","2":"Tarjeta","3":"Transferencia"}[m.trim()];
- if(!metodo)return alert("Pon 1, 2 o 3");
- let cambio=0;
- if(metodo=="Efectivo"){
-  let rec=prompt("Total $"+o.total+" · ¿Con cuánto paga?",o.total);
-  if(rec===null)return;
-  if(Number(rec)<o.total)return alert("Falta dinero");
-  cambio=Number(rec)-o.total;
+let ordenCobro=null,metodoCobro="Efectivo";
+function cobrarOrden(i){
+ ordenCobro=ordenes[i];
+ metodoCobro=(ordenCobro.pago||"").includes("Transfer")?"Transferencia":
+             (ordenCobro.pago||"").includes("Tarjeta")?"Tarjeta":"Efectivo";
+ tituloCobro.textContent="Cobrar $"+ordenCobro.total+" · "+(ordenCobro.cliente||"Cliente");
+ recibidoCobro.value="";cambioCobro.textContent="$0";
+ document.querySelectorAll("#modalCobro .pagos button").forEach(b=>
+  b.classList.toggle("activo",b.dataset.metodo==metodoCobro));
+ zonaRecibidoCobro.style.display=metodoCobro=="Efectivo"?"block":"none";
+ modalCobro.style.display="block";
+}
+function elegirMetodoCobro(b){
+ metodoCobro=b.dataset.metodo;
+ document.querySelectorAll("#modalCobro .pagos button").forEach(x=>x.classList.remove("activo"));
+ b.classList.add("activo");
+ zonaRecibidoCobro.style.display=metodoCobro=="Efectivo"?"block":"none";
+}
+function pintarCambioCobro(){
+ cambioCobro.textContent="$"+Math.max(0,Number(recibidoCobro.value||0)-ordenCobro.total);
+}
+async function confirmarCobroOrden(){
+ let o=ordenCobro,cambio=0;
+ if(metodoCobro=="Efectivo"){
+  if(Number(recibidoCobro.value||0)<o.total)return mostrarToast("Falta dinero, total $"+o.total);
+  cambio=Number(recibidoCobro.value)-o.total;
  }
  let {error}=await sb.from("ordenes").update({
-  pagada:true,cobrado_en:new Date().toISOString(),pago:metodo,cambio
+  pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio
  }).eq("id",o.id);
- if(error)return alert("Error al cobrar: "+error.message);
- o.pagada=true;o.pago=metodo;o.cambio=cambio;
+ if(error)return mostrarToast("Error al cobrar: "+error.message);
+ o.pagada=true;o.pago=metodoCobro;o.cambio=cambio;
+ modalCobro.style.display="none";
  pintarOrdenes();
  mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));
  ding();
