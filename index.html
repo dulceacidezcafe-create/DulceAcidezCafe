@@ -116,7 +116,7 @@ const productos=[
 ["Prensa Francesa","400 ml",90,"metodo","metodo.jpg","Café"],["Latte","350 ml",65,"latte","latte.jpg","Café"],
 ["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
 ["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
-let carrito=[],pan=6,entrega="Recoger en barra",categoria="Todo",seleccionado=null;
+let carrito=[],pan=0,entrega="Recoger en barra",categoria="Todo",seleccionado=null;
 const menu=document.getElementById("menu");
 
 ["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
@@ -197,16 +197,6 @@ function pintarCarrito(){
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalCarrito.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
 }
-async function cargarPan(){
- const {data}=await sb.from("config").select("valor")
-  .eq("clave","pan_stock").single();
- if(data){pan=data.valor;refrescarPan()}
-}
-sb.channel("pan-vivo")
- .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
-  payload=>{pan=payload.new.valor;refrescarPan()})
- .subscribe();
-cargarPan();
 function abierto(){let h=new Date().getHours();return h>=7&&h<22}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
 async function ordenar(){
