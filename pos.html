@@ -584,6 +584,7 @@ async function confirmarCobroOrden(){
   pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio,
   ...(o.estado=="mesa"?{estado:"entregada",origen:"mesa"}:{})
  }).eq("id",o.id);
+  if(error)return mostrarToast("Error al cobrar: "+error.message);
   let panesVendidos=(o.items||[]).filter(x=>x.tipo=="pan")
   .reduce((s,x)=>s+x.cantidad,0);
  if(panesVendidos>0&&!o.pagada){
