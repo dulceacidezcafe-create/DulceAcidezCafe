@@ -196,11 +196,13 @@ menu.appendChild(b);
   d.innerHTML=`<img src="${p[4]}" onerror="this.style.display='none'">
   <div class="info"><b>${p[0]}</b><div><small>${p[1]}</small></div>
   <span class="precio">$${p[2]}</span>
-  ${p[3]=="pan"?'<span class="quedan">Quedan '+pan+'</span>':''}</div>`;
+  ${p[3]=="pan"?'<span class="quedan">Quedan '+(pan-panesEnOrden())+'</span>':''}</div>`;
   menu.appendChild(d);
  });
  avisoPan();
 }
+function panesEnOrden(){return orden.filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.cantidad,0)}
+function disponiblesPan(){return pan-panesEnOrden()}
  function avisoPan(){
  if(!panCargado)return;
  if(pan>2){panAvisado=null;return}
@@ -233,9 +235,9 @@ let f=p[3]=="metodo"?document.getElementById("opFlash"):null;
 let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
- if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1}).then(r=>console.log("rpc pan",r));pintarMenu()}
+ if(p[3]=="pan"){if(disponiblesPan()<=0)return alert("Pan agotado")}
  orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
- cerrarOpciones();pintarTicket();mostrarToast("✓ "+p[0]+" agregado · Total $"+total());
+ cerrarOpciones();pintarTicket();pintarMenu();mostrarToast("✓ "+p[0]+" agregado · Total $"+total());
 }
 function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
 function total(){return orden.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
@@ -258,12 +260,9 @@ function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
 function cambiarCantidad(i,c){
  let x=orden[i];
  if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;sb.rpc("ajustar_pan",{delta:-c});pintarMenu()}
- x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();
+ x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();pintarMenu();
 }
-function quitar(i){
- if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;sb.rpc("ajustar_pan",{delta:orden[i].cantidad}).then(r=>console.log("rpc quitar",r));pintarMenu()}
- orden.splice(i,1);pintarTicket();
-}
+function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
  async function sumarPan(){
  let n=+prompt("¿Cuántos panes llegaron?","6");
  if(!n||n<0)return;
@@ -300,6 +299,8 @@ function cobrar(){
 }).then(({error})=>{if(error)console.log(error)});
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
+ let panesVendidos=panesEnOrden();
+if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos})}
  orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();
 }
 function textoTicket(v){
