@@ -111,7 +111,7 @@ const productos=[
 ["Prensa Francesa","400 ml",90,"metodo","metodo.jpg","Café"],["Latte","350 ml",65,"latte","latte.jpg","Café"],
 ["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
 ["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
-let orden=[],pan=Number(localStorage.getItem("pan")??6),categoria="Todo",seleccionado=null,pago="Efectivo";
+let orden=[],pan=0,categoria="Todo",seleccionado=null,pago="Efectivo";
 let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
 
 ["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
@@ -120,7 +120,10 @@ let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
  categorias.appendChild(b);
 });
 function pintarMenu(){
- menu.innerHTML="";
+ menu.innerHTML="";let b=document.createElement("button");
+b.textContent="🥖 + Pan";
+b.onclick=sumarPan;
+menu.appendChild(b);
  productos.forEach((p,i)=>{
   if(categoria!="Todo"&&p[5]!=categoria)return;
   let d=document.createElement("div");d.className="card";d.onclick=()=>elegir(i);
@@ -176,6 +179,14 @@ function cambiarCantidad(i,c){
 function quitar(i){
  if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;sb.rpc("ajustar_pan",{delta:orden[i].cantidad});pintarMenu()}
  orden.splice(i,1);pintarTicket();
+}
+ async function sumarPan(){
+ let n=+prompt("¿Cuántos panes llegaron?","6");
+ if(!n||n<0)return;
+ pan+=n;
+ let r=await sb.rpc("ajustar_pan",{delta:n});
+ console.log("rpc sumar",r);
+ pintarMenu();
 }
 function elegirPago(b){
  pago=b.dataset.pago;
