@@ -341,18 +341,13 @@ function reciboOrden(id){
  let o=ordenes.find(x=>x.id==id);
  let v={fecha:o.created_at,cliente:o.cliente,items:o.items,
         total:o.total,pago:o.pago,cambio:o.cambio||0};
- let num=(o.telefono||"").replace(/\D/g,"");
- let url=num.length>=10?"https://wa.me/52"+num.slice(-10)+"?text=":"https://wa.me/?text=";
-compartirRecibo(v);
+ compartirRecibo(v,o.telefono);
 }
 function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";cargarOrdenes()}
 sb.channel("ordenes-vivo")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"ordenes"},
   payload=>{
-   if(payload.new.origen=="en linea"){
-    iniciarAlarma();
-setTimeout(()=>alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente")),300);
-   } 
+   if(payload.new.origen=="en linea"){iniciarAlarma();} 
    cargarOrdenes();
   })
  .subscribe();
@@ -392,4 +387,4 @@ sb.channel("pan-vivo")
   payload=>{pan=payload.new.valor;pintarMenu()})
  .subscribe();
 cargarPan();
-</script><div id="reciboImg" style="position:absolute;left:-9999px;top:0;width:420px;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div></body></html>
+</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;opacity:0;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div></body></html>
