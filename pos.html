@@ -101,11 +101,17 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15">
-<div class="hoja">
-<div class="row"><h3>Órdenes</h3><button onclick="modalOrdenes.style.display='none'">Cerrar</button></div>
-<div id="listaOrdenes"></div>
-</div></div>
+ <div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30">
+ <div class="modal">
+  <h3>Órdenes</h3>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+   <button id="tabPendientes" onclick="verTab('pendientes')" style="flex:1">⏳ Pendientes</button>
+   <button id="tabEntregadas" onclick="verTab('entregadas')" style="flex:1">📦 Entregadas hoy</button>
+  </div>
+  <div id="listaOrdenes"></div>
+  <div id="listaEntregadas" style="display:none"></div>
+  <button onclick="cerrarOrdenes()" style="width:100%;margin-top:10px">Cerrar</button>
+ </div></div>
  <div id="login" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:100;padding:40px 22px">
 <h2 style="font-family:Georgia,serif">🔐 Dulce Acidez POS</h2>
 <input id="correo" type="email" placeholder="Correo">
@@ -363,6 +369,30 @@ async function cargarOrdenes(){
  badge.textContent=ordenes.length?"("+ordenes.length+")":"";
  pintarOrdenes();
 }
+ let entregadasActuales=[];
+function verTab(t){
+ listaOrdenes.style.display=t=="pendientes"?"block":"none";
+ listaEntregadas.style.display=t=="entregadas"?"block":"none";
+ tabPendientes.style.background=t=="pendientes"?"#f4b183":"";
+ tabEntregadas.style.background=t=="entregadas"?"#f4b183":"";
+ if(t=="entregadas")cargarEntregadas();
+}
+async function cargarEntregadas(){
+ let hoy=new Date();hoy.setHours(0,0,0,0);
+ let {data,error}=await sb.from("ordenes").select("*")
+  .eq("estado","entregada").gte("created_at",hoy.toISOString())
+  .order("created_at",{ascending:false}).limit(50);
+ if(error)return listaEntregadas.innerHTML="Error: "+error.message;
+ entregadasActuales=data;
+ listaEntregadas.innerHTML=data.length?data.map((o,i)=>`
+  <div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px">
+   <b>${new Date(o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</b>
+   · ${o.origen=="tienda"?"🌐 Tienda":"🏪 Local"} · ${o.cliente||"Sin nombre"}
+   <div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.join(", ")+")":"")).join("<br>")}</div>
+   <b>Total $${o.total}</b> · ${o.pago} ${o.pagada?"✅":"⏳"}
+   <div style="margin-top:8px"><button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button></div>
+  </div>`).join(""):"Todavía no hay entregadas hoy";
+}
 function pintarOrdenes(){
  listaOrdenes.innerHTML=!ordenes.length?"<p>Sin órdenes pendientes 🌿</p>":
  ordenes.map(o=>`<div class="item">
@@ -385,12 +415,13 @@ async function cambiarEstado(id,estado){
  cargarOrdenes();
 }
 function reciboOrden(id){
- let o=ordenes.find(x=>x.id==id);
+async function reciboOrden(i,lista){
+ let o=(lista||ordenesActuales)[i];
  let v={fecha:o.created_at,cliente:o.cliente,items:o.items,
         total:o.total,pago:o.pago,cambio:o.cambio||0};
  compartirRecibo(v,o.telefono);
 }
-function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";cargarOrdenes()}
+function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}
 sb.channel("ordenes-vivo")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"ordenes"},
   payload=>{
@@ -433,7 +464,12 @@ if(data){pan=data.valor;panCargado=true;pintarMenu()}
 }
 sb.channel("pan-vivo")
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
-  payload=>{pan=payload.new.valor;pintarMenu()})
+ payload=>{pan=payload.new.valor;panCargado=true;pintarMenu()}})
  .subscribe();
 cargarPan();
+ document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
+});
+window.addEventListener("pageshow",()=>cargarPan());
+setInterval(()=>{if(!document.hidden)cargarPan()},30000);
 </script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div></body></html>
