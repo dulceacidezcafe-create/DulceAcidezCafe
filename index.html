@@ -52,6 +52,8 @@ small{color:#71806A}
 button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(.96)}
 label.opcion{transition:all .12s}
 label.opcion:active{background:#dfe8cf;transform:scale(.98)}
+#toast{position:fixed;left:50%;bottom:105px;transform:translate(-50%,160px);opacity:0;background:#2e4634;color:#fff;padding:14px 22px;border-radius:30px;font-weight:700;z-index:60;transition:all .25s;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+#toast.ver{transform:translate(-50%,0);opacity:1}
 </style></head><body>
 
 <header>
@@ -119,6 +121,7 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 <small style="color:#e6edda" id="tiempoBarra"></small></div>
 <button onclick="irAResumen()">Ver resumen →</button>
 </div>
+<div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb=window.supabase.createClient(
@@ -132,7 +135,13 @@ const productos=[
 ["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
 let carrito=[],pan=0,entrega="Recoger en barra",categoria="Todo",seleccionado=null;
 const menu=document.getElementById("menu");
-
+let toastTimer;
+function mostrarToast(msg){
+ toast.textContent=msg;
+ toast.classList.add("ver");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove("ver"),1600);
+}
 ["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
  let b=document.createElement("button");b.textContent=c;
  if(c=="Todo")b.className="activo";
@@ -183,7 +192,8 @@ let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
    pan--;let s=document.getElementById("stockPan");if(s)s.textContent="Quedan "+pan;
  }
  carrito.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
- cerrarOpciones();actualizar();
+cerrarOpciones();actualizar();
+mostrarToast("✓ "+p[0]+" al carrito · Total $"+total());
 }
 function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
 function total(){return carrito.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
