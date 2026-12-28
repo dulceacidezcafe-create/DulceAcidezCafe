@@ -302,7 +302,7 @@ function cobrar(){
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
  let panesVendidos=panesEnOrden();
-if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos})}
+if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
  orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();pintarMenu();
 }
 function textoTicket(v){
