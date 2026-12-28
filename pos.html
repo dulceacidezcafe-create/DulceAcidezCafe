@@ -206,9 +206,10 @@ menu.appendChild(b);
  if(pan>2){panAvisado=null;return}
  if(panAvisado===pan)return;
  panAvisado=pan;
+ setTimeout(()=>{
  mostrarToast(pan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+pan+" panes!");
  ding();
-}
+},1700);
  let toastTimer;
 function mostrarToast(msg){
  toast.textContent=msg;
