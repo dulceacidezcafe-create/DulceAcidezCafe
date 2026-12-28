@@ -122,7 +122,15 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40">
+ <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40"><div id="modalNumero" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60">
+ <div class="hoja">
+  <h3 id="tituloNumero">PIN</h3>
+  <input id="inputNumero" inputmode="numeric" autocomplete="off"
+   style="width:100%;padding:16px;font-size:28px;text-align:center;letter-spacing:6px;border:2px solid #d8cdb2;border-radius:14px;background:#fffdf6;color:#2e4634;box-sizing:border-box">
+  <button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarNumero()">Confirmar</button>
+  <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="cerrarNumero(null)">Cancelar</button>
+ </div>
+</div>
  <div class="hoja">
   <h3 id="tituloCobro">Cobrar</h3>
   <div class="pagos">
@@ -165,11 +173,31 @@ const sb=window.supabase.createClient(
  const {data}=await sb.auth.getSession();
  if(!data.session)login.style.display="block";
 }
- async function pedirPin(){
-  let {data,error}=await sb.from("config").select("valor").eq("clave","pin").single();
- let p=prompt("🔒 PIN de encargado");
-  if(p&&data&&p===String(data.valor))return true;
- mostrarToast("PIN incorrecto");
+let resolverNumero=null;
+function pedirNumero(titulo,esPin,defecto=""){
+ return new Promise(res=>{
+  resolverNumero=res;
+  tituloNumero.textContent=titulo;
+  inputNumero.type=esPin?"password":"number";
+  inputNumero.value=defecto;
+  modalNumero.style.display="block";
+  setTimeout(()=>{inputNumero.focus();inputNumero.select()},50);
+ });
+}
+function cerrarNumero(v){
+ modalNumero.style.display="none";
+ if(resolverNumero)resolverNumero(v);
+ resolverNumero=null;
+}
+function confirmarNumero(){cerrarNumero(inputNumero.value)}
+inputNumero.addEventListener("keydown",e=>{if(e.key==="Enter")confirmarNumero()});
+
+async function pedirPin(){
+ let p=await pedirNumero("🔒 PIN",true);
+ if(!p)return false;
+ let {data}=await sb.from("config").select("valor").eq("clave","pin").single();
+ if(data&&p===String(data.valor))return true;
+ mostrarToast("❌ PIN incorrecto");
  return false;
 }
 async function entrar(){
@@ -333,7 +361,7 @@ function cambiarCantidad(i,c){
 function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
  async function sumarPan(){
    if(!await pedirPin())return;
- let n=+prompt("¿Cuántos panes llegaron?","6");
+ let n=+(await pedirNumero("🥖 ¿Cuántos panes llegaron?",false,"6"));
  if(!n||n<0)return;
  pan+=n;
  let r=await sb.rpc("ajustar_pan",{delta:n});
