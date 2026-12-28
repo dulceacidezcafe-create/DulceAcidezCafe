@@ -166,7 +166,6 @@ const sb=window.supabase.createClient(
 }
  async function pedirPin(){
   let {data,error}=await sb.from("config").select("valor").eq("clave","pin").single();
- console.log("PIN data:",data,"error:",error);
  let p=prompt("🔒 PIN de encargado");
   if(p&&data&&p===String(data.valor))return true;
  mostrarToast("PIN incorrecto");
