@@ -122,7 +122,9 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40"><div id="modalNumero" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60">
+ <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40">
+</div>
+ <div id="modalNumero" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60">
  <div class="hoja">
   <h3 id="tituloNumero">PIN</h3>
   <input id="inputNumero" inputmode="numeric" autocomplete="off"
@@ -130,7 +132,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
   <button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarNumero()">Confirmar</button>
   <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="cerrarNumero(null)">Cancelar</button>
  </div>
-</div>
+  </div>
  <div class="hoja">
   <h3 id="tituloCobro">Cobrar</h3>
   <div class="pagos">
