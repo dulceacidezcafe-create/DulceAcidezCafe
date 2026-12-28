@@ -56,7 +56,7 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 
 <header>
 <img src="logo.png" alt="Dulce Acidez" onerror="this.style.display='none'">
-<>
+<div>
 <h1>Dulce Acidez</h1>
 <p>📍 Calle Epicuro #8<br>Colinas del Rosario, Tequila</p>
 <p>🕐 <span id="estado"></span></p>
@@ -212,7 +212,7 @@ function pintarCarrito(){
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalCarrito.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
 }
- function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);pintarCarrito();actualizar()if(vistaResumen.style.display=="block")pintarResumen();}
+ function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);pintarCarrito();actualizar();if(vistaResumen.style.display=="block")pintarResumen();}
 function cambiarCantidad(i,c){
  let x=carrito[i];
  if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;pintarMenu()}
@@ -226,10 +226,6 @@ function quitar(i){
  if(vistaResumen.style.display=="block")pintarResumen();
 }
 function vaciar(){
- carrito=[];
-pintarCarrito();
-actualizar();
-vistaResumen.style.display="none";
  carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
  carrito=[];pintarMenu();pintarCarrito();actualizar();
 }
@@ -273,6 +269,7 @@ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $$
 vistaConfirmacion.style.display="block";
 carrito=[];
 pintarCarrito();
+actualizar();
 vistaResumen.style.display="none";
  //location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
