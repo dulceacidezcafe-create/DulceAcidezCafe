@@ -160,7 +160,8 @@ function elegir(i){
 function cerrarOpciones(){modalOpciones.style.display="none"}
 function confirmarAgregar(){
  let p=productos[seleccionado],opciones=[];
- let f=document.getElementById("opFlash"),e=document.getElementById("opExotico");
+let f=p[3]=="metodo"?document.getElementById("opFlash"):null;
+let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
  if(p[3]=="pan"){
@@ -196,6 +197,21 @@ function pintarCarrito(){
   <span><button onclick="cambiarCantidad(${i},-1)">−</button><b> ${x.cantidad} </b>
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalCarrito.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
+}
+ function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);pintarCarrito();actualizar()}
+function cambiarCantidad(i,c){
+ let x=carrito[i];
+ if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;pintarMenu()}
+ x.cantidad+=c;if(x.cantidad<=0)carrito.splice(i,1);
+ pintarCarrito();actualizar();
+}
+function quitar(i){
+ if(carrito[i].tipo=="pan"){pan+=carrito[i].cantidad;pintarMenu()}
+ carrito.splice(i,1);pintarCarrito();actualizar();
+}
+function vaciar(){
+ carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
+ carrito=[];pintarMenu();pintarCarrito();actualizar();
 }
 function abierto(){let h=new Date().getHours();return h>=7&&h<22}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
