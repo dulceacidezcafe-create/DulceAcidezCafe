@@ -332,6 +332,7 @@ document.addEventListener("click",()=>{
 },{once:false});
 function ding(){
  if(!audioCtx)return;
+ if(audioCtx.state=="suspended")audioCtx.resume();
  [880,1174,1568].forEach((f,i)=>{
   let o=audioCtx.createOscillator(),g=audioCtx.createGain();
   o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
@@ -342,9 +343,7 @@ function ding(){
  });
 }
 function iniciarAlarma(){
- ding();function ding(){
- if(!audioCtx)return;
- if(audioCtx.state=="suspended")audioCtx.resume();
+ ding();
  if(!alarma)alarma=setInterval(ding,4000);
 }
 function pararAlarma(){
