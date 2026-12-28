@@ -244,7 +244,21 @@ menu.appendChild(b);
  avisoPan();
 }
 function panesEnOrden(){return orden.filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.cantidad,0)}
-function disponiblesPan(){return pan-panesEnOrden()}
+let panesOtrasMesas=0;
+async function cargarPanesMesas(){
+ let {data}=await sb.from("ordenes").select("id,items").eq("estado","mesa");
+ panesOtrasMesas=(data||[])
+  .filter(o=>!mesaActiva||o.id!=mesaActiva.id)
+  .reduce((s,o)=>s+(o.items||[]).filter(x=>x.tipo=="pan")
+   .reduce((a,x)=>a+x.cantidad,0),0);
+ pintarMenu();
+}
+function disponiblesPan(){return pan-panesEnOrden()-panesOtrasMesas}
+sb.channel("mesas-pan")
+ .on("postgres_changes",{event:"*",schema:"public",table:"ordenes"},
+ ()=>cargarPanesMesas())
+ .subscribe();
+cargarPanesMesas();
 function avisoPan(){
  if(!panCargado)return;
  let quedan=disponiblesPan();
@@ -643,7 +657,7 @@ function pintarBannerMesa(){
 }
 function salirMesa(avisar=true){
  mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
- pintarTicket();pintarMenu();pintarBannerMesa();
+ pintarTicket();pintarMenu();pintarBannerMesa();cargarPanesMesas();
  if(avisar) mostrarToast("💾 Cuenta guardada");
 }
 async function liberarMesa(){
