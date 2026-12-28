@@ -121,6 +121,8 @@ let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
  categorias.appendChild(b);
 });
 async function compartirRecibo(v,telefono){
+ let esIOS=/iPhone|iPad/.test(navigator.userAgent);
+let ventana=esIOS?null:window.open("","_blank");
  reciboImg.innerHTML=`
  <div style="text-align:center">
   <img src="logo.png" style="width:84px;height:84px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
@@ -147,10 +149,13 @@ async function compartirRecibo(v,telefono){
  let num=(telefono||"").replace(/\D/g,"");
  let texto="🧾 Tu recibo de Dulce Acidez, ¡gracias por venir! 🌿\n"+data.publicUrl;
  if(num.length>=10){
-  window.open("https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto),"_blank");
- }else{
-  alert("Recibo listo, pero no hay WhatsApp registrado:\n"+data.publicUrl);
- }
+ let url="https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto);
+ if(esIOS)location.href=url;
+ else ventana.location.href=url;
+}else{
+ if(ventana)ventana.close();
+ alert("Recibo listo, pero no hay WhatsApp registrado:\n"+data.publicUrl);
+}
 });
 }
 function pintarMenu(){
