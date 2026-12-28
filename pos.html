@@ -177,7 +177,7 @@ function cambiarCantidad(i,c){
  x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();
 }
 function quitar(i){
- if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;sb.rpc("ajustar_pan",{delta:orden[i].cantidad});pintarMenu()}
+ if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;sb.rpc("ajustar_pan",{delta:orden[i].cantidad}).then(r=>console.log("rpc quitar",r));pintarMenu()}
  orden.splice(i,1);pintarTicket();
 }
  async function sumarPan(){
