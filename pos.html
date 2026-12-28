@@ -146,7 +146,7 @@ function confirmarAgregar(){
  let f=document.getElementById("opFlash"),e=document.getElementById("opExotico");
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
- if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1});pintarMenu()}
+ if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1}).then(r=>console.log("rpc pan",r));pintarMenu()}
  orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
  cerrarOpciones();pintarTicket();
 }
