@@ -345,8 +345,8 @@ function textoTicket(v){
   (v.cambio?"\nCambio: $"+v.cambio:"")+
   "\n¡Gracias por venir! 🌿";
 }
-function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}function imprimirTicket(){
- let v=ultimaVenta;if(!v)return;
+function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}function imprimirTicket(v){
+ v=v||ultimaVenta;if(!v)return;
  areaImpresion.innerHTML=`
   <div style="text-align:center">
    <img src="logo.png" style="width:70px;height:70px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
@@ -532,6 +532,11 @@ function reciboOrden(i,lista){
  let v={fecha:o.created_at,cliente:o.cliente,items:o.items,
         total:o.total,pago:o.pago,cambio:o.cambio||0};
  compartirRecibo(v,o.telefono);
+}
+ function imprimirOrden(i,lista){
+ let o=(lista||ordenes)[i];
+ imprimirTicket({fecha:o.created_at,cliente:o.cliente,items:o.items,
+  total:o.total,pago:o.pago,cambio:o.cambio||0});
 }
 function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}function cerrarOrdenes(){modalOrdenes.style.display="none"}
 sb.channel("ordenes-vivo")
