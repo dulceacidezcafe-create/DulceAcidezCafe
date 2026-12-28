@@ -471,6 +471,7 @@ async function textoCorte(){
  `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}${lineasMesas}`;
 }
 async function abrirCorte(){
+ if(!await pedirPin())return;
  corteTxt.innerHTML="<p>Cargando corte...</p>";
  modalCorte.style.display="block";
  let {v,productos,extras,mesas}=await datosCorte();
