@@ -146,7 +146,7 @@ function confirmarAgregar(){
  let f=document.getElementById("opFlash"),e=document.getElementById("opExotico");
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
- if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;localStorage.setItem("pan",pan);pintarMenu()}
+ if(p[3]=="pan"){if(pan<=0)return alert("Pan agotado");pan--;sb.rpc("ajustar_pan",{delta:-1});pintarMenu()}
  orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
  cerrarOpciones();pintarTicket();
 }
@@ -170,11 +170,11 @@ function pintarTicket(){
 function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
 function cambiarCantidad(i,c){
  let x=orden[i];
- if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;localStorage.setItem("pan",pan);pintarMenu()}
+ if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;sb.rpc("ajustar_pan",{delta:-c});pintarMenu()}
  x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();
 }
 function quitar(i){
- if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;localStorage.setItem("pan",pan);pintarMenu()}
+ if(orden[i].tipo=="pan"){pan+=orden[i].cantidad;sb.rpc("ajustar_pan",{delta:orden[i].cantidad});pintarMenu()}
  orden.splice(i,1);pintarTicket();
 }
 function elegirPago(b){
@@ -336,4 +336,14 @@ function iniciarAlarma(){
 function pararAlarma(){
  clearInterval(alarma);alarma=null;
 }
+ async function cargarPan(){
+ const {data}=await sb.from("config").select("valor")
+  .eq("clave","pan_stock").single();
+ if(data){pan=data.valor;pintarMenu()}
+}
+sb.channel("pan-vivo")
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
+  payload=>{pan=payload.new.valor;pintarMenu()})
+ .subscribe();
+cargarPan();
 </script></body></html>
