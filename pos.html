@@ -379,7 +379,8 @@ if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendido
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
  let panesVendidos=panesEnOrden();
- if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos})}
+  console.log("cobrarMesa panes:",panesVendidos,JSON.stringify(orden));
+ if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
  mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
  pintarTicket();pintarMenu();pintarBannerMesa();
 }
