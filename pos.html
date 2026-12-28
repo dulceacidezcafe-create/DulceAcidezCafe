@@ -102,7 +102,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30">
- <div class="modal">
+ <div class="hoja">
   <h3>Órdenes</h3>
   <div style="display:flex;gap:8px;margin-bottom:10px">
    <button id="tabPendientes" onclick="verTab('pendientes')" style="flex:1">⏳ Pendientes</button>
@@ -267,8 +267,9 @@ function pintarTicket(){
 function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
 function cambiarCantidad(i,c){
  let x=orden[i];
- if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;sb.rpc("ajustar_pan",{delta:-c});pintarMenu()}
- x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);pintarTicket();pintarMenu();
+ if(x.tipo=="pan"&&c>0&&disponiblesPan()<=0)return alert("Ya no queda pan");
+ x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);
+ pintarTicket();pintarMenu();
 }
 function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
  async function sumarPan(){
@@ -387,41 +388,65 @@ async function cargarEntregadas(){
  listaEntregadas.innerHTML=data.length?data.map((o,i)=>`
   <div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px">
    <b>${new Date(o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</b>
-   · ${o.origen=="tienda"?"🌐 Tienda":"🏪 Local"} · ${o.cliente||"Sin nombre"}
-   <div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.join(", ")+")":"")).join("<br>")}</div>
+  ${o.origen=="en linea"?"🌐 Tienda":"🏪 Local"}
+<div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")).join("<br>")}</div>
    <b>Total $${o.total}</b> · ${o.pago} ${o.pagada?"✅":"⏳"}
    <div style="margin-top:8px"><button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button></div>
   </div>`).join(""):"Todavía no hay entregadas hoy";
 }
 function pintarOrdenes(){
  listaOrdenes.innerHTML=!ordenes.length?"<p>Sin órdenes pendientes 🌿</p>":
- ordenes.map(o=>`<div class="item">
+ ordenes.map((o,i)=>`<div class="item">
   <div class="row"><b>${o.cliente||"Cliente"}</b>
   <span class="quedan">${o.origen} · ${o.estado}</span></div>
   <small>${new Date(o.created_at).toLocaleTimeString()} · ${o.pago||""}</small>
   <div>${o.items.map(x=>x.cantidad+" x "+x.nombre+
     (x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")
    ).join("<br>")}</div>
-  <div class="row"><b>Total $${o.total}</b></div>
+  <div class="row"><b>Total $${o.total}</b>
+  <span>${o.pagada?"✅ Pagada":"⏳ Sin pagar"}</span></div>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-   <button onclick="cambiarEstado('${o.id}','preparando')">Preparando</button>
-   <button onclick="cambiarEstado('${o.id}','lista')">Lista</button>
-   <button onclick="cambiarEstado('${o.id}','entregada')">Entregada</button>
-   <button style="background:#25D366" onclick="reciboOrden('${o.id}')">📲 Recibo</button>
+   ${o.estado=="nueva"?`<button onclick="cambiarEstado('${o.id}','preparando')">👨‍🍳 Preparando</button>`:""}
+   ${o.estado=="preparando"?`<button onclick="cambiarEstado('${o.id}','lista')">✅ Lista</button>`:""}
+   ${o.estado=="lista"&&!o.pagada?`<button onclick="cobrarOrden(${i})">💵 Cobrar $${o.total}</button>`:""}
+   ${o.estado=="lista"&&o.pagada?`<button onclick="cambiarEstado('${o.id}','entregada')">📦 Entregada</button>`:""}
+   <button style="background:#25D366" onclick="reciboOrden(${i})">📲 Recibo</button>
   </div></div>`).join("");
 }
 async function cambiarEstado(id,estado){
  await sb.from("ordenes").update({estado}).eq("id",id);
  cargarOrdenes();
 }
-function reciboOrden(id){
-async function reciboOrden(i,lista){
- let o=(lista||ordenesActuales)[i];
+ async function cobrarOrden(i){
+ let o=ordenes[i];
+ let def=o.pago.includes("Transfer")?"3":o.pago.includes("Tarjeta")?"2":"1";
+ let m=prompt("Método de pago:\n1 Efectivo\n2 Tarjeta\n3 Transferencia",def);
+ if(!m)return;
+ let metodo={"1":"Efectivo","2":"Tarjeta","3":"Transferencia"}[m.trim()];
+ if(!metodo)return alert("Pon 1, 2 o 3");
+ let cambio=0;
+ if(metodo=="Efectivo"){
+  let rec=prompt("Total $"+o.total+" · ¿Con cuánto paga?",o.total);
+  if(rec===null)return;
+  if(Number(rec)<o.total)return alert("Falta dinero");
+  cambio=Number(rec)-o.total;
+ }
+ let {error}=await sb.from("ordenes").update({
+  pagada:true,cobrado_en:new Date().toISOString(),pago:metodo,cambio
+ }).eq("id",o.id);
+ if(error)return alert("Error al cobrar: "+error.message);
+ o.pagada=true;o.pago=metodo;o.cambio=cambio;
+ pintarOrdenes();
+ mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));
+ ding();
+}
+function reciboOrden(i,lista){
+ let o=(lista||ordenes)[i];
  let v={fecha:o.created_at,cliente:o.cliente,items:o.items,
         total:o.total,pago:o.pago,cambio:o.cambio||0};
  compartirRecibo(v,o.telefono);
 }
-function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}
+function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}function cerrarOrdenes(){modalOrdenes.style.display="none"}
 sb.channel("ordenes-vivo")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"ordenes"},
   payload=>{
