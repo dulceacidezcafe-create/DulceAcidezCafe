@@ -197,22 +197,16 @@ function pintarCarrito(){
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalCarrito.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
 }
-function refrescarPan(){let s=document.getElementById("stockPan");if(s)s.textContent="Quedan "+pan}
-function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);actualizar();pintarCarrito()}
-function cambiarCantidad(i,c){
- let x=carrito[i];
- if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;refrescarPan()}
- x.cantidad+=c;if(x.cantidad<=0)carrito.splice(i,1);
- actualizar();pintarCarrito();
+async function cargarPan(){
+ const {data}=await sb.from("config").select("valor")
+  .eq("clave","pan_stock").single();
+ if(data){pan=data.valor;refrescarPan()}
 }
-function quitar(i){
- if(carrito[i].tipo=="pan"){pan+=carrito[i].cantidad;refrescarPan()}
- carrito.splice(i,1);actualizar();pintarCarrito();
-}
-function vaciar(){
- carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
- carrito=[];refrescarPan();actualizar();pintarCarrito();
-}
+sb.channel("pan-vivo")
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
+  payload=>{pan=payload.new.valor;refrescarPan()})
+ .subscribe();
+cargarPan();
 function abierto(){let h=new Date().getHours();return h>=7&&h<22}
 estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
 async function ordenar(){
