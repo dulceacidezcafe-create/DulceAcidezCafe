@@ -136,6 +136,7 @@ const productos=[
 ["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
 ["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
 let orden=[],pan=0,categoria="Todo",seleccionado=null,pago="Efectivo";
+let panAvisado=null,panCargado=false;
 let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
 
 ["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
@@ -198,6 +199,15 @@ menu.appendChild(b);
   ${p[3]=="pan"?'<span class="quedan">Quedan '+pan+'</span>':''}</div>`;
   menu.appendChild(d);
  });
+ avisoPan();
+}
+ function avisoPan(){
+ if(!panCargado)return;
+ if(pan>2){panAvisado=null;return}
+ if(panAvisado===pan)return;
+ panAvisado=pan;
+ mostrarToast(pan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+pan+" panes!");
+ ding();
 }
  let toastTimer;
 function mostrarToast(msg){
@@ -415,7 +425,7 @@ function pararAlarma(){
  async function cargarPan(){
  const {data}=await sb.from("config").select("valor")
   .eq("clave","pan_stock").single();
- if(data){pan=data.valor;pintarMenu()}
+if(data){pan=data.valor;panCargado=true;pintarMenu()}
 }
 sb.channel("pan-vivo")
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
