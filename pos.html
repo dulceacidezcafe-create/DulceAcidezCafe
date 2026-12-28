@@ -351,7 +351,7 @@ sb.channel("ordenes-vivo")
   payload=>{
    if(payload.new.origen=="en linea"){
     iniciarAlarma();
-setTimeout(()=>alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente")),900);
+setTimeout(()=>alert("🔔 Nueva orden en línea de "+(payload.new.cliente||"cliente")),1000);
    } 
    cargarOrdenes();
   })
