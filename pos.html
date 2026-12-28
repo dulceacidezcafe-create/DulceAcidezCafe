@@ -49,6 +49,11 @@ small{color:#7a8577}
 button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(.96)}
 .card:active{transform:scale(.97);background:#e6edda}
 .card{transition:all .12s}
+ #areaImpresion{display:none}
+@media print{
+ body>*{display:none!important}
+ #areaImpresion{display:block!important;width:72mm;margin:0 auto;font-family:Georgia,serif;color:#000}
+}
 </style></head><body>
 <div class="layout">
 <main>
@@ -98,6 +103,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <h3>✅ Cobrado</h3>
 <pre id="ticketTxt" style="font-size:16px"></pre>
 <button style="width:100%;padding:16px;background:#25D366" onclick="enviarTicket()">📲 Mandar ticket por WhatsApp</button>
+<button style="width:100%;padding:16px;margin-top:10px;background:#efe7d2;color:#2e4634" onclick="imprimirTicket()">🖨️ Imprimir / guardar PDF</button>
 <button style="width:100%;padding:16px;margin-top:10px" onclick="modalTicket.style.display='none'">Nueva orden</button>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -339,20 +345,54 @@ function textoTicket(v){
   (v.cambio?"\nCambio: $"+v.cambio:"")+
   "\n¡Gracias por venir! 🌿";
 }
-function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}
+function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}function imprimirTicket(){
+ let v=ultimaVenta;if(!v)return;
+ areaImpresion.innerHTML=`
+  <div style="text-align:center">
+   <img src="logo.png" style="width:70px;height:70px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
+   <h2 style="margin:6px 0 2px">Dulce Acidez</h2>
+   <small>${new Date(v.fecha).toLocaleString()}</small>
+   ${v.cliente?`<div>Cliente: <b>${v.cliente}</b></div>`:""}
+  </div>
+  <hr style="border:0;border-top:2px dashed #999;margin:14px 0">
+  ${v.items.map(x=>`<div style="display:flex;justify-content:space-between;margin:8px 0">
+    <span>${x.cantidad} x ${x.nombre}${x.opciones.map(o=>`<br><small>+ ${o.nombre}</small>`).join("")}</span>
+    <b>$${precioUnitario(x)*x.cantidad}</b></div>`).join("")}
+  <hr style="border:0;border-top:2px dashed #999;margin:14px 0">
+  <div style="display:flex;justify-content:space-between;font-size:22px"><b>Total</b><b>$${v.total}</b></div>
+  <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Pago</span><span>${v.pago}</span></div>
+  ${v.cambio?`<div style="display:flex;justify-content:space-between"><span>Cambio</span><span>$${v.cambio}</span></div>`:""}
+  <p style="text-align:center;margin-top:20px">¡Gracias por venir! 🌿</p>`;
+ window.print();
+}
 function ventasHoy(){
  let hoy=new Date().toDateString();
  return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
 }
 let ultimoCorte="";
-async function textoCorte(){
+async function datosCorte(){
  let inicio=new Date();inicio.setHours(0,0,0,0);
  const {data}=await sb.from("ordenes").select("*")
-  .eq("estado","entregada")
-  .gte("created_at",inicio.toISOString());
- let v=data||[];
+  .eq("estado","entregada").gte("created_at",inicio.toISOString());
+ let v=data||[],productos={},extras={};
+ v.forEach(o=>o.items.forEach(x=>{
+  let p=productos[x.nombre]||={cantidad:0,importe:0};
+  p.cantidad+=x.cantidad;
+  p.importe+=precioUnitario(x)*x.cantidad;
+  x.opciones.forEach(op=>{
+   let e=extras[op.nombre]||={cantidad:0,importe:0};
+   e.cantidad+=x.cantidad;e.importe+=op.precio*x.cantidad;
+  });
+ }));
+ let ordenar=obj=>Object.entries(obj).sort((a,b)=>b[1].cantidad-a[1].cantidad);
+ return {v,productos:ordenar(productos),extras:ordenar(extras)};
+}
+async function textoCorte(){
+ let {v,productos,extras}=await datosCorte();
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
+ let lineas=productos.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
+ let lineasExtras=extras.length?"\nExtras:\n"+extras.map(([n,e])=>`${e.cantidad} x ${n}  $${e.importe}`).join("\n"):"";
  return `Corte Dulce Acidez ${new Date().toLocaleDateString()}\n`+
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
  `En línea: $${suma(x=>x.origen=="en linea")}\n`+
@@ -360,13 +400,27 @@ async function textoCorte(){
  `Efectivo: $${suma(x=>x.pago=="Efectivo")}\n`+
  `Tarjeta: $${suma(x=>x.pago=="Tarjeta")}\n`+
  `Transferencia: $${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}\n`+
- `TOTAL: $${suma(()=>true)}`;
+ `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}`;
 }
 async function abrirCorte(){
  corteTxt.innerHTML="<p>Cargando corte...</p>";
  modalCorte.style.display="block";
+ let {v,productos,extras}=await datosCorte();
  ultimoCorte=await textoCorte();
- corteTxt.innerHTML="<pre style='font-size:17px'>"+ultimoCorte+"</pre>";
+ let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
+ let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
+  <span><b>${p.cantidad}×</b> ${n}</span><b>$${p.importe}</b></div>`;
+ corteTxt.innerHTML=`
+  <div class="row"><span>Órdenes</span><b>${v.length}</b></div>
+  <div class="row"><span>🌐 En línea</span><b>$${suma(x=>x.origen=="en linea")}</b></div>
+  <div class="row"><span>🏪 En local</span><b>$${suma(x=>x.origen=="local")}</b></div>
+  <div class="row"><span>💵 Efectivo</span><b>$${suma(x=>x.pago=="Efectivo")}</b></div>
+  <div class="row"><span>💳 Tarjeta</span><b>$${suma(x=>x.pago=="Tarjeta")}</b></div>
+  <div class="row"><span>📲 Transferencia</span><b>$${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}</b></div>
+  <div class="row" style="font-size:22px;margin:10px 0"><span>Total</span><b>$${suma(()=>true)}</b></div>
+  <h4 style="margin:16px 0 4px">Por producto</h4>
+  ${productos.map(fila).join("")||"<p>Sin ventas hoy</p>"}
+  ${extras.length?'<h4 style="margin:16px 0 4px">Extras</h4>'+extras.map(fila).join(""):""}`;
 }
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
@@ -527,4 +581,4 @@ cargarPan();
 });
 window.addEventListener("pageshow",()=>cargarPan());
 setInterval(()=>{if(!document.hidden)cargarPan()},30000);
-</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div></body></html>
+</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif"></div><div id="toast"></div><div id="areaImpresion"></div></body></html>
