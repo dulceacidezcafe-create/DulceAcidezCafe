@@ -408,7 +408,7 @@ function pintarOrdenes(){
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
    ${o.estado=="nueva"?`<button onclick="cambiarEstado('${o.id}','preparando')">👨‍🍳 Preparando</button>`:""}
    ${o.estado=="preparando"?`<button onclick="cambiarEstado('${o.id}','lista')">✅ Lista</button>`:""}
-   ${o.estado=="lista"&&!o.pagada?`<button onclick="(${i})">💵 Cobrar $${o.total}</button>`:""}
+   ${o.estado=="lista"&&!o.pagada?`<button onclick="cobrarOrden(${i})">💵 Cobrar $${o.total}</button>`:""}
    ${o.estado=="lista"&&o.pagada?`<button onclick="cambiarEstado('${o.id}','entregada')">📦 Entregada</button>`:""}
    <button style="background:#25D366" onclick="reciboOrden(${i})">📲 Recibo</button>
   </div></div>`).join("");
