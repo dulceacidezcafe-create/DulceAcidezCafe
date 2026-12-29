@@ -110,6 +110,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div id="modalCorte" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
 <div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div> 
+<input type="date" id="fechaCorte" onchange="cargarCorte()" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
 <div id="corteTxt"></div>
 <button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
 </div></div>
@@ -460,10 +461,13 @@ function ventasHoy(){
  return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
 }
 let ultimoCorte="";
-async function datosCorte(){
- let inicio=new Date();inicio.setHours(0,0,0,0);
+async function datosCorte(fecha){
+ let inicio=new Date(fecha+"T00:00:00");
+ let fin=new Date(inicio);fin.setDate(fin.getDate()+1);
  const {data}=await sb.from("ordenes").select("*")
-  .eq("estado","entregada").gte("created_at",inicio.toISOString());
+  .eq("estado","entregada")
+  .gte("created_at",inicio.toISOString())
+  .lt("created_at",fin.toISOString());
  let v=data||[],productos={},extras={};
  v.forEach(o=>o.items.forEach(x=>{
   let p=productos[x.nombre]||={cantidad:0,importe:0};
@@ -487,8 +491,8 @@ async function datosCorte(){
  let ordenar=obj=>Object.entries(obj).sort((a,b)=>b[1].cantidad-a[1].cantidad);
  return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd,cuentas};
 }
-async function textoCorte(){
- let {v,productos,extras,mesas,cuentas}=await datosCorte();
+async function textoCorte(fecha){
+ let {v,productos,extras,mesas,cuentas}=await datosCorte(fecha);
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
  let lineas=productos.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
@@ -497,7 +501,7 @@ async function textoCorte(){
   `${n}: $${m.total} (${m.ordenes} cobro${m.ordenes>1?"s":""})`).join("\n"):"";
   let lineasCuentas=cuentas.length?"\n\nCuentas por mesa:\n"+cuentas.map(o=>
   `${o.cliente||"Mesa"} ${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})} $${o.total} ${o.pago||""}`).join("\n"):"";
- return `Corte Dulce Acidez ${new Date().toLocaleDateString()}\n`+
+ return `Corte Dulce Acidez ${new Date(fecha+"T00:00:00").toLocaleDateString()}\n`+
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
  `En línea: $${suma(x=>x.origen=="en linea")}\n`+
  `En local: $${suma(x=>x.origen=="local")}\n`+
@@ -509,10 +513,14 @@ async function textoCorte(){
 }
 async function abrirCorte(){
  if(!await pedirPin())return;
- corteTxt.innerHTML="<p>Cargando corte...</p>";
  modalCorte.style.display="block";
- let {v,productos,extras,mesas,cuentas}=await datosCorte();
- ultimoCorte=await textoCorte();
+ fechaCorte.value=new Date().toLocaleDateString("en-CA");
+ cargarCorte();
+}
+async function cargarCorte(){
+ corteTxt.innerHTML="<p>Cargando corte...</p>";
+ let {v,productos,extras,mesas,cuentas}=await datosCorte(fechaCorte.value);
+ ultimoCorte=await textoCorte(fechaCorte.value);
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
   <span><b>${p.cantidad}×</b> ${n}</span><b>$${p.importe}</b></div>`;
