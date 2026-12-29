@@ -239,8 +239,20 @@ function vaciar(){
  carrito.forEach(x=>{if(x.tipo=="pan")pan+=x.cantidad});
  carrito=[];pintarMenu();pintarCarrito();actualizar();
 }
-function abierto(){let h=new Date().getHours();return h>=7&&h<24}
-estado.textContent=abierto()?"Abierto hasta 2:00 pm":"Cerrado, abrimos 7:00 am";
+let override=0,overrideDia=0;
+function hoyInt(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function abierto(){
+ if(overrideDia==hoyInt()&&override==1)return true;
+ if(overrideDia==hoyInt()&&override==2)return false;
+ let h=new Date().getHours();return h>=7&&h<14;
+}
+function pintarEstado(){
+ let manual=overrideDia==hoyInt()&&override!=0;
+ estado.textContent=abierto()
+  ?(manual?"Abierto (horario extendido)":"Abierto hasta 2:00 pm")
+  :(manual?"Cerrado por hoy":"Cerrado, abrimos 7:00 am");
+}
+pintarEstado();
 function irAResumen(){
  if(!carrito.length)return alert("Agrega algo primero");
  pintarResumen();
@@ -284,14 +296,25 @@ vistaResumen.style.display="none";
  //location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
 }
 pintarMenu();actualizar();
- async function cargarPan(){
- const {data}=await sb.from("config").select("valor")
-  .eq("clave","pan_stock").single();
- if(data){pan=data.valor;pintarMenu()}
+async function cargarConfig(){
+ const {data}=await sb.from("config").select("clave,valor")
+  .in("clave",["pan_stock","tienda_override","tienda_override_dia"]);
+ (data||[]).forEach(r=>{
+  if(r.clave=="pan_stock")pan=r.valor;
+  if(r.clave=="tienda_override")override=r.valor;
+  if(r.clave=="tienda_override_dia")overrideDia=r.valor;
+ });
+ pintarMenu();pintarEstado();
 }
-sb.channel("pan-vivo")
+sb.channel("config-vivo")
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
-  payload=>{pan=payload.new.valor;pintarMenu()})
+  payload=>{
+   let r=payload.new;
+   if(r.clave=="pan_stock"){pan=r.valor;pintarMenu()}
+   if(r.clave=="tienda_override")override=r.valor;
+   if(r.clave=="tienda_override_dia")overrideDia=r.valor;
+   pintarEstado();
+  })
  .subscribe();
-cargarPan();
+cargarConfig();
 </script></body></html>
