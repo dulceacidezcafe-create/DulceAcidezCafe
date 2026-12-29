@@ -531,12 +531,12 @@ async function abrirCorte(){
   ${extras.length?'<h4 style="margin:16px 0 4px">Extras</h4>'+extras.map(fila).join(""):""}
   ${mesas.length?'<h4 style="margin:16px 0 4px">🪑 Por mesa</h4>'+mesas.map(([n,m])=>
    `<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
-    <span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}`;
+      <span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}
  ${cuentas.length?'<h4 style="margin:16px 0 4px">🧾 Cuentas por mesa</h4>'+cuentas.map(o=>`
  <div style="padding:7px 0;border-bottom:1px solid #eee3c8">
   <div class="row"><span><b>${o.cliente||"Mesa"}</b> <small>${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</small></span><b>$${o.total}</b></div>
   <small>${o.items.map(x=>x.cantidad+"× "+x.nombre).join(", ")} · ${o.pago||""}</small>
- </div>`).join(""):""}
+ </div>`).join(""):""}`;
 }
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
