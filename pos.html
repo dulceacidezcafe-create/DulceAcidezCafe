@@ -361,12 +361,14 @@ function cambiarCantidad(i,c){
 }
 function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
  async function sumarPan(){
-   if(!await pedirPin())return;
+ if(!await pedirPin())return;
  let n=+(await pedirNumero("🥖 ¿Cuántos panes llegaron?",false,"6"));
  if(!n||n<0)return;
- pan+=n;
  let r=await sb.rpc("ajustar_pan",{delta:n});
+ if(r.error)return mostrarToast("⚠️ Pan: "+r.error.message);
+ pan=Number(pan)+n;
  pintarMenu();
+ mostrarToast("🥖 +"+n+" panes");
 }
 function elegirPago(b){
  pago=b.dataset.pago;
