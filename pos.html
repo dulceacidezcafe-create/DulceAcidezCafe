@@ -474,6 +474,10 @@ async function datosCorte(){
    e.cantidad+=x.cantidad;e.importe+=op.precio*x.cantidad;
   });
  }));
+  let cuentas=v.filter(o=>o.origen=="mesa").sort((a,b)=>
+  ((parseInt((a.cliente||"").replace(/\D/g,""))||0)-(parseInt((b.cliente||"").replace(/\D/g,""))||0)) ||
+  new Date(a.cobrado_en||a.created_at)-new Date(b.cobrado_en||b.created_at));
+  return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd,cuentas};
  let mesas={};
  v.filter(o=>o.origen=="mesa").forEach(o=>{
   let m=mesas[o.cliente||"Mesa"]||={ordenes:0,total:0};
@@ -485,13 +489,15 @@ async function datosCorte(){
  return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd};
 }
 async function textoCorte(){
- let {v,productos,extras,mesas}=await datosCorte();
+ let {v,productos,extras,mesas,cuentas}=await datosCorte();
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
  let lineas=productos.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
  let lineasExtras=extras.length?"\nExtras:\n"+extras.map(([n,e])=>`${e.cantidad} x ${n}  $${e.importe}`).join("\n"):"";
  let lineasMesas=mesas.length?"\n\nPor mesa:\n"+mesas.map(([n,m])=>
   `${n}: $${m.total} (${m.ordenes} cobro${m.ordenes>1?"s":""})`).join("\n"):"";
+  let lineasCuentas=cuentas.length?"\n\nCuentas por mesa:\n"+cuentas.map(o=>
+  `${o.cliente||"Mesa"} ${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})} $${o.total} ${o.pago||""}`).join("\n"):"";
  return `Corte Dulce Acidez ${new Date().toLocaleDateString()}\n`+
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
  `En línea: $${suma(x=>x.origen=="en linea")}\n`+
@@ -500,13 +506,13 @@ async function textoCorte(){
  `Efectivo: $${suma(x=>x.pago=="Efectivo")}\n`+
  `Tarjeta: $${suma(x=>x.pago=="Tarjeta")}\n`+
  `Transferencia: $${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}\n`+
- `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}${lineasMesas}`;
+ `TOTAL: $${suma(()=>true)}\n\nPor producto:\n${lineas}${lineasExtras}${lineasMesas}${lineasCuentas}`;
 }
 async function abrirCorte(){
  if(!await pedirPin())return;
  corteTxt.innerHTML="<p>Cargando corte...</p>";
  modalCorte.style.display="block";
- let {v,productos,extras,mesas}=await datosCorte();
+ let {v,productos,extras,mesas,cuentas}=await datosCorte();
  ultimoCorte=await textoCorte();
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
@@ -526,6 +532,11 @@ async function abrirCorte(){
   ${mesas.length?'<h4 style="margin:16px 0 4px">🪑 Por mesa</h4>'+mesas.map(([n,m])=>
    `<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
     <span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}`;
+ ${cuentas.length?'<h4 style="margin:16px 0 4px">🧾 Cuentas por mesa</h4>'+cuentas.map(o=>`
+ <div style="padding:7px 0;border-bottom:1px solid #eee3c8">
+  <div class="row"><span><b>${o.cliente||"Mesa"}</b> <small>${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</small></span><b>$${o.total}</b></div>
+  <small>${o.items.map(x=>x.cantidad+"× "+x.nombre).join(", ")} · ${o.pago||""}</small>
+ </div>`).join(""):""}
 }
 function mandarCorte(){
  location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
