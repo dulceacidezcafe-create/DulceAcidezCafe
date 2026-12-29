@@ -69,6 +69,13 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
 <button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas<span id="badgeMesas"></span></button>
 </header>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap">
+ <b>🌐 Tienda en línea:</b>
+ <button id="ovAuto" onclick="setOverride(0)">🕐 Auto</button>
+ <button id="ovAbierto" onclick="setOverride(1)">🟢 Abierto</button>
+ <button id="ovCerrado" onclick="setOverride(2)">🔴 Cerrado</button>
+ <small id="estadoTienda"></small>
+</div>
 <div class="categorias" id="categorias"></div>
 <div class="grid" id="menu"></div>
 </main>
@@ -844,7 +851,7 @@ function iniciarAlarma(){
 function pararAlarma(){
  clearInterval(alarma);alarma=null;
 }
- async function cargarPan(){
+  async function cargarPan(){
  const {data}=await sb.from("config").select("valor")
   .eq("clave","pan_stock").single();
 if(data){pan=data.valor;panCargado=true;pintarMenu()}
@@ -854,6 +861,9 @@ sb.channel("pan-vivo")
  payload=>{pan=payload.new.valor;panCargado=true;pintarMenu()})
  .subscribe();
 cargarPan();
+ document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
+});
  document.addEventListener("visibilitychange",()=>{
  if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
 });
