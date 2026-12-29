@@ -851,14 +851,42 @@ function iniciarAlarma(){
 function pararAlarma(){
  clearInterval(alarma);alarma=null;
 }
-  async function cargarPan(){
- const {data}=await sb.from("config").select("valor")
-  .eq("clave","pan_stock").single();
-if(data){pan=data.valor;panCargado=true;pintarMenu()}
+  let override=0,overrideDia=0;
+function hoyInt(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+async function setOverride(modo){
+ if(!await pedirPin())return;
+ let {error}=await sb.rpc("set_tienda_override",{modo:modo,dia:hoyInt()});
+ if(error)return mostrarToast("⚠️ "+error.message);
+ override=modo;overrideDia=hoyInt();pintarOverride();
+ mostrarToast(modo==0?"🕐 Tienda en automático":modo==1?"🟢 Tienda abierta":"🔴 Tienda cerrada");
 }
-sb.channel("pan-vivo")
+function pintarOverride(){
+ let modo=overrideDia==hoyInt()?override:0;
+ ovAuto.style.opacity=modo==0?1:.45;
+ ovAbierto.style.opacity=modo==1?1:.45;
+ ovCerrado.style.opacity=modo==2?1:.45;
+ estadoTienda.textContent=modo==0?"(horario 7 am a 2 pm)"
+  :modo==1?"(forzado abierto hoy)":"(forzado cerrado hoy)";
+}
+async function cargarPan(){
+ const {data}=await sb.from("config").select("clave,valor")
+  .in("clave",["pan_stock","tienda_override","tienda_override_dia"]);
+ (data||[]).forEach(r=>{
+  if(r.clave=="pan_stock"){pan=r.valor;panCargado=true}
+  if(r.clave=="tienda_override")override=r.valor;
+  if(r.clave=="tienda_override_dia")overrideDia=r.valor;
+ });
+ pintarMenu();pintarOverride();
+}
+sb.channel("config-vivo")
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
- payload=>{pan=payload.new.valor;panCargado=true;pintarMenu()})
+ payload=>{
+  let r=payload.new;
+  if(r.clave=="pan_stock"){pan=r.valor;panCargado=true;pintarMenu()}
+  if(r.clave=="tienda_override")override=r.valor;
+  if(r.clave=="tienda_override_dia")overrideDia=r.valor;
+  pintarOverride();
+ })
  .subscribe();
 cargarPan();
  document.addEventListener("visibilitychange",()=>{
