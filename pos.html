@@ -892,9 +892,6 @@ cargarPan();
  document.addEventListener("visibilitychange",()=>{
  if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
 });
- document.addEventListener("visibilitychange",()=>{
- if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
-});
 window.addEventListener("pageshow",()=>cargarPan());
 setInterval(()=>{if(!document.hidden)cargarPan()},30000);
 </script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif;transform:translateX(-150vw)""></div><div id="toast"></div><div id="areaImpresion"></div><div id="modalMesas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35" onclick="if(event.target==this)this.style.display='none'">
