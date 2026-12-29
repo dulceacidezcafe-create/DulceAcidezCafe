@@ -476,8 +476,7 @@ async function datosCorte(){
  }));
   let cuentas=v.filter(o=>o.origen=="mesa").sort((a,b)=>
   ((parseInt((a.cliente||"").replace(/\D/g,""))||0)-(parseInt((b.cliente||"").replace(/\D/g,""))||0)) ||
-  new Date(a.cobrado_en||a.created_at)-new Date(b.cobrado_en||b.created_at));
-  return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd,cuentas};
+   new Date(a.cobrado_en||a.created_at)-new Date(b.cobrado_en||b.created_at));
  let mesas={};
  v.filter(o=>o.origen=="mesa").forEach(o=>{
   let m=mesas[o.cliente||"Mesa"]||={ordenes:0,total:0};
@@ -486,7 +485,7 @@ async function datosCorte(){
  let mesasOrd=Object.entries(mesas).sort((a,b)=>
   (parseInt(a[0].replace(/\D/g,""))||0)-(parseInt(b[0].replace(/\D/g,""))||0));
  let ordenar=obj=>Object.entries(obj).sort((a,b)=>b[1].cantidad-a[1].cantidad);
- return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd};
+ return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd,cuentas};
 }
 async function textoCorte(){
  let {v,productos,extras,mesas,cuentas}=await datosCorte();
