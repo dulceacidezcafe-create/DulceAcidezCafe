@@ -196,8 +196,8 @@ inputNumero.addEventListener("keydown",e=>{if(e.key==="Enter")confirmarNumero()}
 async function pedirPin(){
  let p=await pedirNumero("🔒 PIN",true);
  if(!p)return false;
- let {data}=await sb.from("config").select("valor").eq("clave","pin").single();
- if(data&&p===String(data.valor))return true;
+ let {data,error}=await sb.rpc("verificar_pin",{pin_ingresado:p});
+ if(!error&&data)return true;
  mostrarToast("❌ PIN incorrecto");
  return false;
 }
