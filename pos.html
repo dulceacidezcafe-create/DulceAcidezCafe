@@ -139,7 +139,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div class="hoja">
 <img id="descImg" style="width:100%;height:240px;object-fit:cover;border-radius:16px;background:#e6edda" onerror="this.style.display='none'">
 <div class="row" style="margin-top:12px"><h3 id="descTitulo" style="margin:0;font-family:Georgia,serif"></h3><span class="precio" id="descPrecio" style="font-size:20px"></span></div>
-<small id="descDetalle"></small>
+<div id="descDetalle" style="font-weight:800;color:#2e4634;margin-top:2px"></div>
 <p id="descTexto" style="line-height:1.55"></p>
 <button id="descAgregar" style="width:100%;padding:16px;font-size:18px">Agregar a la orden</button>
 <button style="width:100%;padding:13px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDesc.style.display='none'">Cerrar</button>
@@ -336,7 +336,7 @@ function pintarEditor(){
    <div><label>Nombre</label><input value="${esc(p.nombre)}" oninput="campoProd('nombre',this.value)"></div>
    <div><label>Precio $</label><input type="number" inputmode="decimal" value="${p.precio}" oninput="campoProd('precio',Number(this.value)||0)"></div>
   </div>
-  <label>Detalle (cortito, sale en la tarjeta y el ticket)</label>
+  <label>Detalle (cortito, sale en la hojita y el ticket)</label>
   <input value="${esc(p.desc)}" placeholder="Ej. 300 ml" oninput="campoProd('desc',this.value)">
   <label>Descripción (texto largo de la hojita)</label>
   <textarea rows="3" placeholder="Cuéntale al cliente qué es..." oninput="campoProd('descripcion',this.value)">${esc(p.descripcion||"")}</textarea>
@@ -358,7 +358,7 @@ function pintarEditor(){
   <h4 style="margin:14px 0 6px">Vista previa</h4>
   <div class="card" style="max-width:220px;cursor:default">
    <img src="${esc(p.img)}" onerror="this.style.display='none'">
-   <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
+   <div class="info"><b>${esc(p.nombre)}</b><br>
    <span class="precio">$${p.precio}</span></div>
    <button class="btnMas" type="button">+</button></div>
   <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
@@ -384,7 +384,6 @@ function campoProd(clave,valor){
  let prev=formEditor.querySelector(".card");
  if(prev){
   prev.querySelector("b").textContent=p.nombre;
-  prev.querySelector("small").textContent=p.desc;
   prev.querySelector(".precio").textContent="$"+p.precio;
  }
 }
@@ -493,7 +492,7 @@ function pintarMenu(){
   if(categoria!="Todo"&&p.categoria!=categoria)return;
   let d=document.createElement("div");d.className="card";d.onclick=()=>elegir(i);
   d.innerHTML=`<img src="${esc(p.img)}" onclick="event.stopPropagation();verDesc(${i})" onerror="this.style.display='none'">
-  <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
+  <div class="info"><b>${esc(p.nombre)}</b><br>
   <span class="precio">$${p.precio}</span>
   ${p.tipo=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>
   <button class="btnMas" onclick="event.stopPropagation();elegir(${i})">+</button>`;
