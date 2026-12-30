@@ -20,11 +20,10 @@ header p{margin:4px 0;font-size:14px}
 .categorias button.activo{background:#5c7a54;color:#fff;border-radius:20px}
 h2{font-family:Georgia,serif;font-size:28px;margin:14px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:#fbf7ec;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(46,70,52,.08)}
-.card img{width:100%;height:clamp(110px,28vw,170px);object-fit:cover;display:block}
+.card{background:#fbf7ec;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(46,70,52,.08);position:relative}
+.card img{width:100%;height:clamp(110px,28vw,170px);object-fit:cover;display:block;cursor:pointer}
 .card .info{padding:10px 12px}
 .card b{font-size:17px}
-.ml{color:#71806A;font-size:13px}
 .precio{font-weight:800;font-size:18px}
 .mas{float:right;width:38px;height:38px;border-radius:50%;font-size:22px;padding:0}
 button{background:#5c7a54;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700}
@@ -32,12 +31,12 @@ button{background:#5c7a54;color:#fff;border:0;border-radius:12px;padding:10px 14
 .pan img{width:42%;height:120px}
 .pan .info{flex:1}
 .quedan{background:#e3b18c;color:#5b3a22;border-radius:20px;padding:4px 10px;font-size:13px;font-weight:700}
-select,input[type=text]{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #d8cfb8;background:#fbf7ec}
-.bar{position:fixed;left:10px;right:10px;bottom:10px;background:#5c7a54;color:#fff;border-radius:22px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+select,input[type=text],input[type=tel]{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #d8cfb8;background:#fbf7ec;font-size:16px}
+.bar{position:fixed;left:10px;right:10px;bottom:10px;background:#5c7a54;color:#fff;border-radius:22px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 .bar .total{font-size:20px;font-weight:800}
 .bar button{background:#f0ddba;color:#2e4634;border-radius:20px;padding:13px 22px}
-#modal,#modalOpciones{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
-.hoja{background:#f3ecdd;position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:18px;max-height:80vh;overflow:auto}
+#modal,#modalOpciones,#modalDesc{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+.hoja{background:#f3ecdd;position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:18px;max-height:85vh;overflow:auto;max-width:520px;margin:0 auto}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .item{background:#fbf7ec;border-radius:16px;padding:12px;margin:10px 0}
 .quitar{background:#c0392b;padding:6px 9px}
@@ -48,7 +47,7 @@ label.opcion{display:flex;gap:10px;align-items:center;background:#eef2e2;border-
 label.opcion input{width:22px;height:22px;accent-color:#5c7a54}
 label.opcion .extra{margin-left:auto;font-weight:800}
 small{color:#71806A}
- button{transition:all .12s}
+button{transition:all .12s}
 button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(.96)}
 label.opcion{transition:all .12s}
 label.opcion:active{background:#dfe8cf;transform:scale(.98)}
@@ -65,7 +64,7 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 </div>
 <div class="iconos">
 <button>♥</button>
-<button onclick="abrirCarrito()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e4634" stroke-width="2"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg><span class="badge" id="badge">0</span></button> 
+<button onclick="abrirCarrito()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e4634" stroke-width="2"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg><span class="badge" id="badge">0</span></button>
 </div>
 </header>
 
@@ -77,6 +76,17 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 <div class="categorias" id="categorias"></div>
 <h2>Menú</h2>
 <div class="grid" id="menu"></div>
+
+<div id="modalDesc" onclick="if(event.target==this)this.style.display='none'">
+<div class="hoja">
+<img id="descImg" style="width:100%;height:240px;object-fit:cover;border-radius:16px;background:#e6edda" onerror="this.style.display='none'">
+<div class="row" style="margin-top:12px"><h3 id="descTitulo" style="margin:0;font-family:Georgia,serif;font-size:24px"></h3><span class="precio" id="descPrecio" style="font-size:20px"></span></div>
+<div id="descDetalle" style="font-weight:800;color:#2e4634;margin-top:2px"></div>
+<p id="descTexto" style="line-height:1.55"></p>
+<button id="descAgregar" style="width:100%;padding:16px;font-size:18px">Agregar al carrito</button>
+<button style="width:100%;padding:13px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDesc.style.display='none'">Cerrar</button>
+</div></div>
+
 <div id="modalOpciones" onclick="if(event.target==this)cerrarOpciones()">
 <div class="hoja">
 <div class="row"><h3 id="tituloOpciones"></h3><button onclick="cerrarOpciones()">Cerrar</button></div>
@@ -108,7 +118,7 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 </select>
 <button style="width:100%;padding:16px;margin-top:14px" onclick="confirmarPedido()">Confirmar pedido →</button>
 </div>
- <div id="vistaConfirmacion" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:40;overflow:auto;padding:28px 18px;text-align:center">
+<div id="vistaConfirmacion" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:40;overflow:auto;padding:28px 18px;text-align:center">
 <div style="font-size:64px">✅</div>
 <h2>¡Pedido recibido!</h2>
 <p id="confirmacionTxt" style="font-size:18px"></p>
@@ -127,12 +137,20 @@ label.opcion:active{background:#dfe8cf;transform:scale(.98)}
 const sb=window.supabase.createClient(
  "https://xqzztaawsqzpiugziynt.supabase.co",
  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhxenp0YWF3c3F6cGl1Z3ppeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDI4ODEsImV4cCI6MjExMzk3ODg4MX0.w6g5LzOJqABk5nD-mtPgZZA1bd5Kzc9sx6w1NvH3G0c");
-const productos=[
-["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
-["Origami","300 ml",80,"metodo","metodo.jpg","Café"],["V60","300 ml",80,"metodo","metodo.jpg","Café"],
-["Prensa Francesa","400 ml",90,"metodo","metodo.jpg","Café"],["Latte","350 ml",65,"latte","latte.jpg","Café"],
-["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
-["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
+
+/* Respaldo por si la tabla menu aún no tiene publicado */
+const productosDefault=[
+{id:"totem",nombre:"Tótem",desc:"300 ml",descripcion:"Nuestro método insignia. Extracción lenta que resalta el dulzor y la acidez del grano.",precio:85,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"aeropress",nombre:"AeroPress",desc:"270 ml",descripcion:"Inmersión y presión: taza limpia, dulce y con mucho cuerpo.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"origami",nombre:"Origami",desc:"300 ml",descripcion:"Filtrado japonés que da una taza brillante y muy aromática.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"v60",nombre:"V60",desc:"300 ml",descripcion:"El clásico filtrado en cono. Notas claras y acidez jugosa.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"prensa",nombre:"Prensa Francesa",desc:"400 ml",descripcion:"Inmersión total, taza con cuerpo y textura sedosa. Pa' compartir.",precio:90,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"latte",nombre:"Latte",desc:"350 ml",descripcion:"Espresso con leche vaporizada, cremoso y balanceado.",precio:65,tipo:"latte",img:"latte.jpg",categoria:"Café",activo:true},
+{id:"iced-latte",nombre:"Iced Latte",desc:"450 ml",descripcion:"Espresso sobre leche fría y hielo. Refrescante y cremoso.",precio:75,tipo:"latte",img:"latte.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew",nombre:"Cold Brew",desc:"450 ml",descripcion:"Café infusionado en frío por horas. Suave, dulce y sin amargor.",precio:80,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew-latte",nombre:"Cold Brew Latte",desc:"450 ml",descripcion:"Nuestro cold brew con leche. Dulce natural, cero amargor.",precio:75,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"pan",nombre:"Pan del día",desc:"Recién horneado",descripcion:"Horneado aquí mismo, hasta agotar existencias.",precio:40,tipo:"pan",img:"pan.jpg",categoria:"Pan Dulce",activo:true}];
+let productos=JSON.parse(JSON.stringify(productosDefault));
 let carrito=[],pan=0,entrega="Recoger en barra",categoria="Todo",seleccionado=null;
 const menu=document.getElementById("menu");
 let toastTimer;
@@ -142,26 +160,70 @@ function mostrarToast(msg){
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>toast.classList.remove("ver"),1600);
 }
-["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
- let b=document.createElement("button");b.textContent=c;
- if(c=="Todo")b.className="activo";
- b.onclick=()=>{categoria=c;document.querySelectorAll(".categorias button").forEach(x=>x.classList.remove("activo"));b.classList.add("activo");pintarMenu()};
- document.getElementById("categorias").appendChild(b);
-});
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 
+/* ===== MENÚ DESDE EL POS: solo lo publicado ===== */
+async function cargarMenu(){
+ let {data,error}=await sb.from("menu").select("publicado").eq("id",1).single();
+ if(!error&&data.publicado&&data.publicado.length){
+  let nuevo=JSON.stringify(data.publicado);
+  if(nuevo!==JSON.stringify(productos)){
+   productos=data.publicado;
+   pintarCategorias();pintarMenu();
+  }
+ }
+}
+sb.channel("menu-vivo")
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"menu"},
+  payload=>{
+   if(payload.new.publicado&&payload.new.publicado.length){
+    productos=payload.new.publicado;
+    pintarCategorias();pintarMenu();
+   }
+  })
+ .subscribe();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)cargarMenu()});
+setInterval(()=>{if(!document.hidden)cargarMenu()},30000);
+
+function pintarCategorias(){
+ let cats=["Todo",...new Set(productos.filter(p=>p.activo!==false).map(p=>p.categoria).filter(Boolean))];
+ if(!cats.includes(categoria))categoria="Todo";
+ categorias.innerHTML="";
+ cats.forEach(c=>{
+  let b=document.createElement("button");b.textContent=c;
+  if(c==categoria)b.className="activo";
+  b.onclick=()=>{categoria=c;pintarCategorias();pintarMenu()};
+  categorias.appendChild(b);
+ });
+}
 function pintarMenu(){
  menu.innerHTML="";
  productos.forEach((p,i)=>{
-  if(categoria!="Todo"&&p[5]!=categoria)return;
+  if(p.activo===false)return;
+  if(categoria!="Todo"&&p.categoria!=categoria)return;
   let d=document.createElement("div");
-  d.className="card"+(p[3]=="pan"?" pan":"");
-  d.innerHTML=`<img src="${p[4]}" onerror="this.style.display='none'">
-  <div class="info"><b>${p[0]}</b><div class="ml">${p[1]}</div>
-  <span class="precio">$${p[2]}</span>
-  ${p[3]=="pan"?'<span class="quedan" id="stockPan">Quedan '+pan+'</span>':''}
+  d.className="card"+(p.tipo=="pan"?" pan":"");
+  d.innerHTML=`<img src="${esc(p.img)}" onclick="verDesc(${i})" onerror="this.style.display='none'">
+  <div class="info"><b>${esc(p.nombre)}</b><br>
+  <span class="precio">$${p.precio}</span>
+  ${p.tipo=="pan"?'<span class="quedan" id="stockPan">Quedan '+pan+'</span>':''}
   <button class="mas" onclick="elegir(${i})">+</button></div>`;
   menu.appendChild(d);
  });
+}
+function verDesc(i){
+ let p=productos[i];
+ descImg.style.display=p.img?"block":"none";
+ descImg.src=p.img||"";
+ descTitulo.textContent=p.nombre;
+ descDetalle.textContent=p.desc||"";
+ descPrecio.textContent="$"+p.precio;
+ descTexto.textContent=p.descripcion||"";
+ descAgregar.textContent=p.tipo=="pan"
+  ?"Agregar al carrito · quedan "+pan
+  :"Agregar al carrito";
+ descAgregar.onclick=()=>{modalDesc.style.display="none";elegir(i)};
+ modalDesc.style.display="block";
 }
 function entregaTipo(t){
  entrega=t;
@@ -172,10 +234,10 @@ function entregaTipo(t){
 function elegir(i){
  seleccionado=i;
  let p=productos[i];
- if(p[3]=="pan"||p[3]=="cold"){confirmarAgregar();return}
- tituloOpciones.textContent="Opciones para tu "+p[0];
+ if(p.tipo=="pan"||p.tipo=="cold"||p.tipo=="ninguno"){confirmarAgregar();return}
+ tituloOpciones.textContent="Opciones para tu "+p.nombre;
  let html="";
- if(p[3]=="metodo")html+=`<label class="opcion"><input type="checkbox" id="opFlash"><span><b>Flash Brew</b><br><small>Técnica en frío</small></span><span class="extra">+$10</span></label>`;
+ if(p.tipo=="metodo")html+=`<label class="opcion"><input type="checkbox" id="opFlash"><span><b>Flash Brew</b><br><small>Técnica en frío</small></span><span class="extra">+$10</span></label>`;
  html+=`<label class="opcion"><input type="checkbox" id="opExotico"><span><b>Grano exótico</b><br><small>Wush Wush Red Natural</small></span><span class="extra">+$20</span></label>`;
  listaOpciones.innerHTML=html;
  modalOpciones.style.display="block";
@@ -183,17 +245,17 @@ function elegir(i){
 function cerrarOpciones(){modalOpciones.style.display="none"}
 function confirmarAgregar(){
  let p=productos[seleccionado],opciones=[];
-let f=p[3]=="metodo"?document.getElementById("opFlash"):null;
-let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
+ let f=p.tipo=="metodo"?document.getElementById("opFlash"):null;
+ let e=(p.tipo=="metodo"||p.tipo=="latte")?document.getElementById("opExotico"):null;
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
- if(p[3]=="pan"){
-   if(pan<=0)return alert("Pan agotado");
-   pan--;let s=document.getElementById("stockPan");if(s)s.textContent="Quedan "+pan;
+ if(p.tipo=="pan"){
+  if(pan<=0)return alert("Pan agotado");
+  pan--;let s=document.getElementById("stockPan");if(s)s.textContent="Quedan "+pan;
  }
- carrito.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
-cerrarOpciones();actualizar();
-mostrarToast("✓ "+p[0]+" al carrito · Total $"+total());
+ carrito.push({nombre:p.nombre+(p.desc?" "+p.desc:""),base:p.precio,opciones,cantidad:1,tipo:p.tipo});
+ cerrarOpciones();actualizar();
+ mostrarToast("✓ "+p.nombre+" al carrito · Total $"+total());
 }
 function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
 function total(){return carrito.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
@@ -222,7 +284,7 @@ function pintarCarrito(){
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalCarrito.textContent="Total: $"+total()+" · Listo en "+tiempo()+" min";
 }
- function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);pintarCarrito();actualizar();if(vistaResumen.style.display=="block")pintarResumen();}
+function quitarOpcion(i,j){carrito[i].opciones.splice(j,1);pintarCarrito();actualizar();if(vistaResumen.style.display=="block")pintarResumen()}
 function cambiarCantidad(i,c){
  let x=carrito[i];
  if(x.tipo=="pan"){if(c>0&&pan<=0)return alert("Ya no queda pan");pan-=c;pintarMenu()}
@@ -277,8 +339,6 @@ function volverMenu(){vistaResumen.style.display="none"}
 async function confirmarPedido(){
  if(!carrito.length)return alert("Agrega algo primero");
  if(!abierto())return alert("Estamos cerrados, horario 7 am a 2 pm");
- let lineas=carrito.map(x=>`- ${x.cantidad} x ${x.nombre} ${x.opciones.map(o=>o.nombre).join(", ")} $${precioUnitario(x)*x.cantidad}`).join("\n");
-let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $${total()}\n${entrega}\n${direccion.value}\nPago: ${pago.value}\nListo estimado: ${tiempo()} min`;
  let panes=carrito.filter(x=>x.tipo=="pan")
   .reduce((s,x)=>s+x.cantidad,0);
  if(panes>0)await sb.rpc("ajustar_pan",{delta:-panes});
@@ -288,14 +348,13 @@ let msg=`Hola Dulce Acidez, soy ${nombre.value||"cliente"}\n${lineas}\nTotal: $$
   origen:"en linea", estado:"nueva"
  });
  confirmacionTxt.innerHTML="Gracias <b>"+(nombre.value||"")+"</b><br>Total: <b>$"+total()+"</b><br>Listo en aprox. <b>"+tiempo()+" min</b> · "+entrega;
-vistaConfirmacion.style.display="block";
-carrito=[];
-pintarCarrito();
-actualizar();
-vistaResumen.style.display="none";
- //location.href="https://wa.me/523351406701?text="+encodeURIComponent(msg);
+ vistaConfirmacion.style.display="block";
+ carrito=[];
+ pintarCarrito();
+ actualizar();
+ vistaResumen.style.display="none";
 }
-pintarMenu();actualizar();
+pintarCategorias();pintarMenu();actualizar();cargarMenu();
 async function cargarConfig(){
  const {data}=await sb.from("config").select("clave,valor")
   .in("clave",["pan_stock","tienda_override","tienda_override_dia"]);
