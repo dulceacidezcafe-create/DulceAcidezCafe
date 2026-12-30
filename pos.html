@@ -12,10 +12,10 @@
 body{font-family:-apple-system,sans-serif;background:#f3ecdd;color:#2e4634;margin:0}
 .layout{display:grid;grid-template-columns:1fr 360px;min-height:100vh}
 main{padding:16px}
-header{display:flex;align-items:center;gap:12px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header img{width:64px;height:64px;border-radius:50%;object-fit:cover}
 h1{font-family:Georgia,serif;margin:0}
-.categorias{display:flex;gap:8px;margin:14px 0}
+.categorias{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
 button{background:#5c7a54;color:#fff;border:0;border-radius:14px;padding:11px 16px;font-weight:700;font-size:16px}
 .categorias button{background:none;color:#2e4634}
 .categorias button.activo{background:#5c7a54;color:#fff;border-radius:20px}
@@ -35,7 +35,7 @@ aside{background:#fbf7ec;border-left:1px solid #e2d8bd;padding:18px;display:flex
 .pagos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
 .pagos button{background:#efe7d2;color:#2e4634}
 .pagos button.activo{background:#5c7a54;color:#fff}
-input{width:100%;padding:13px;border-radius:12px;border:1px solid #d8cfb8;font-size:17px;margin:6px 0}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #d8cfb8;font-size:17px;margin:6px 0;font-family:inherit;background:#fff}
 #cobrar{width:100%;padding:18px;font-size:20px;border-radius:18px;margin-top:auto}
 .total{font-size:26px;font-weight:800}
 #modal,#modalOpciones,#modalCorte{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
@@ -45,51 +45,63 @@ label.opcion input{width:24px;height:24px;accent-color:#5c7a54}
 label.opcion .extra{margin-left:auto;font-weight:800}
 small{color:#7a8577}
 @media(max-width:800px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid #e2d8bd}}
- button{transition:all .12s}
+button{transition:all .12s}
 button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(.96)}
 .card:active{transform:scale(.97);background:#e6edda}
 .card{transition:all .12s}
- #areaImpresion{display:none}
-@media print{
- body>*{display:none!important}
- #areaImpresion{display:block!important;width:72mm;margin:0 auto;font-family:Georgia,serif;color:#000}
-}
- .gridMesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+#areaImpresion{display:none}
+@media print{body>*{display:none!important}#areaImpresion{display:block!important;width:72mm;margin:0 auto;font-family:Georgia,serif;color:#000}}
+.gridMesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
 .mesaCard{background:#e6edda;border:3px solid #5c7a54;border-radius:22px;padding:22px 12px;text-align:center;cursor:pointer}
 .mesaCard.ocupada{background:#f6dfc9;border-color:#c98a4b}
 .mesaCard .nombre{font-family:Georgia,serif;font-size:21px;font-weight:700}
 .mesaCard.barra{grid-column:span 2;border-radius:14px}
 #mesaBanner{display:none;background:#2e4634;color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
 #mesaBanner button{background:#efe7d2;color:#2e4634;padding:7px 12px;font-size:14px}
+/* EDITOR DE PRODUCTOS */
+#modalEditor{display:none;position:fixed;inset:0;background:#f3ecdd;z-index:70;overflow:auto;padding:16px}
+.editorGrid{display:grid;grid-template-columns:300px 1fr;gap:16px;max-width:1100px;margin:0 auto}
+.listaProd{background:#fbf7ec;border-radius:18px;padding:12px;max-height:calc(100vh - 140px);overflow:auto}
+.prodItem{display:flex;gap:10px;align-items:center;padding:9px;border-radius:14px;cursor:pointer}
+.prodItem.sel{background:#e6edda;outline:2px solid #5c7a54}
+.prodItem img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#e6edda}
+.prodItem.oculto{opacity:.45}
+.formProd{background:#fbf7ec;border-radius:18px;padding:16px}
+.formProd label{font-weight:700;font-size:14px}
+.fotoEditor{width:100%;height:190px;object-fit:cover;border-radius:16px;background:#e6edda}
+.dosCol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btnSuave{background:#efe7d2;color:#2e4634}
+.btnRojo{background:#b03a2e}
+#badgeMenu{background:#e3b18c;color:#5b3a22;border-radius:20px;padding:2px 8px;font-size:12px;display:none}
+@media(max-width:800px){.editorGrid{grid-template-columns:1fr}.listaProd{max-height:240px}.dosCol{grid-template-columns:1fr}}
 </style></head><body>
 <div class="layout">
 <main>
 <header>
 <img src="logo.png" onerror="this.style.display='none'">
 <div><h1>Dulce Acidez</h1><small>Punto de venta</small></div>
-<button style="margin-left:auto" onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas<span id="badgeMesas"></span></button>
+<button style="margin-left:auto" onclick="abrirEditor()">✏️ Productos <span id="badgeMenu">sin publicar</span></button>
+<button onclick="abrirCorte()">Corte del día</button><button onclick="abrirOrdenes()">Órdenes <span id="badge"></span></button><button onclick="abrirMesas()">🪑 Mesas<span id="badgeMesas"></span></button>
 </header>
- <div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap">
- <b>🌐 Tienda en línea:</b>
- <button id="ovAuto" onclick="setOverride(0)">🕐 Auto</button>
- <button id="ovAbierto" onclick="setOverride(1)">🟢 Abierto</button>
- <button id="ovCerrado" onclick="setOverride(2)">🔴 Cerrado</button>
- <small id="estadoTienda"></small>
+<div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap">
+<b>🌐 Tienda en línea:</b>
+<button id="ovAuto" onclick="setOverride(0)">🕐 Auto</button>
+<button id="ovAbierto" onclick="setOverride(1)">🟢 Abierto</button>
+<button id="ovCerrado" onclick="setOverride(2)">🔴 Cerrado</button>
+<small id="estadoTienda"></small>
 </div>
 <div class="categorias" id="categorias"></div>
 <div class="grid" id="menu"></div>
 </main>
-
 <aside>
 <h2>Orden actual</h2>
- <div id="mesaBanner">
- <div class="row"><b id="mesaNombre"></b><span id="mesaTotal"></span></div>
- <div style="display:flex;gap:8px;margin-top:8px">
-  <button onclick="salirMesa()">💾 Dejar abierta</button>
-  <button onclick="cancelarMesa()" style="background:#b03a2e;color:#fff">🗑️ Cancelar mesa</button>
-  <button onclick="abrirDividir()">✂️ Dividir</button>
- </div>
-</div>
+<div id="mesaBanner">
+<div class="row"><b id="mesaNombre"></b><span id="mesaTotal"></span></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+<button onclick="salirMesa()">💾 Dejar abierta</button>
+<button onclick="cancelarMesa()" style="background:#b03a2e;color:#fff">🗑️ Cancelar mesa</button>
+<button onclick="abrirDividir()">✂️ Dividir</button>
+</div></div>
 <input id="cliente" placeholder="Nombre del cliente">
 <input id="telefono" type="tel" inputmode="tel" placeholder="WhatsApp del cliente (opcional)">
 <div id="ticket"></div>
@@ -107,6 +119,22 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 </aside>
 </div>
 
+<div id="modalEditor">
+<div class="row" style="max-width:1100px;margin:0 auto 14px">
+<h2 style="font-family:Georgia,serif;margin:0">✏️ Editar productos</h2>
+<span style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btnSuave" onclick="descartarCambios()">↩️ Descartar</button>
+<button onclick="publicarMenu()" id="btnPublicar">🌐 Publicar en tienda</button>
+<button class="btnSuave" onclick="cerrarEditor()">Cerrar</button>
+</span></div>
+<div class="editorGrid">
+<div class="listaProd">
+<button style="width:100%;margin-bottom:10px" onclick="nuevoProducto()">+ Nuevo producto</button>
+<div id="listaEditor"></div>
+</div>
+<div class="formProd" id="formEditor"></div>
+</div></div>
+
 <div id="modalOpciones" onclick="if(event.target==this)cerrarOpciones()">
 <div class="hoja">
 <div class="row"><h3 id="tituloOpciones"></h3><button onclick="cerrarOpciones()">Cerrar</button></div>
@@ -116,7 +144,7 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 
 <div id="modalCorte" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
-<div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div> 
+<div class="row"><h3>Corte del día</h3><button onclick="modalCorte.style.display='none'">Cerrar</button></div>
 <input type="date" id="fechaCorte" onchange="cargarCorte()" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
 <div id="corteTxt"></div>
 <button style="width:100%;padding:15px;margin-top:12px" onclick="mandarCorte()">Mandar corte por WhatsApp</button>
@@ -131,42 +159,39 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <div id="modalCobro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40">
- <div class="hoja">
-  <h3 id="tituloCobro">Cobrar</h3>
-  <div class="pagos">
-   <button data-metodo="Efectivo" onclick="elegirMetodoCobro(this)">💵 Efectivo</button>
-   <button data-metodo="Tarjeta" onclick="elegirMetodoCobro(this)">💳 Tarjeta</button>
-   <button data-metodo="Transferencia" onclick="elegirMetodoCobro(this)">📲 Transfer.</button>
-  </div>
-  <div id="zonaRecibidoCobro">
-   <input id="recibidoCobro" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?" oninput="pintarCambioCobro()">
-   <div class="row"><span>Cambio</span><b id="cambioCobro">$0</b></div>
-  </div>
-  <button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarCobroOrden()">Confirmar cobro</button>
-  <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalCobro.style.display='none'">Cancelar</button>
- </div>
+<div class="hoja">
+<h3 id="tituloCobro">Cobrar</h3>
+<div class="pagos">
+<button data-metodo="Efectivo" onclick="elegirMetodoCobro(this)">💵 Efectivo</button>
+<button data-metodo="Tarjeta" onclick="elegirMetodoCobro(this)">💳 Tarjeta</button>
+<button data-metodo="Transferencia" onclick="elegirMetodoCobro(this)">📲 Transfer.</button>
 </div>
- <div id="modalNumero" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60">
- <div class="hoja">
-  <h3 id="tituloNumero">PIN</h3>
-  <input id="inputNumero" inputmode="numeric" autocomplete="off"
-   style="width:100%;padding:16px;font-size:28px;text-align:center;letter-spacing:6px;border:2px solid #d8cdb2;border-radius:14px;background:#fffdf6;color:#2e4634;box-sizing:border-box">
-  <button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarNumero()">Confirmar</button>
-  <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="cerrarNumero(null)">Cancelar</button>
- </div>
-  </div>
- <div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30">
- <div class="hoja">
-  <h3>Órdenes</h3>
-  <div style="display:flex;gap:8px;margin-bottom:10px">
-   <button id="tabPendientes" onclick="verTab('pendientes')" style="flex:1">⏳ Pendientes</button>
-   <button id="tabEntregadas" onclick="verTab('entregadas')" style="flex:1">📦 Entregadas hoy</button>
-  </div>
-  <div id="listaOrdenes"></div>
-  <div id="listaEntregadas" style="display:none"></div>
-  <button onclick="cerrarOrdenes()" style="width:100%;margin-top:10px">Cerrar</button>
- </div></div>
- <div id="login" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:100;padding:40px 22px">
+<div id="zonaRecibidoCobro">
+<input id="recibidoCobro" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?" oninput="pintarCambioCobro()">
+<div class="row"><span>Cambio</span><b id="cambioCobro">$0</b></div>
+</div>
+<button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarCobroOrden()">Confirmar cobro</button>
+<button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalCobro.style.display='none'">Cancelar</button>
+</div></div>
+<div id="modalNumero" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80">
+<div class="hoja">
+<h3 id="tituloNumero">PIN</h3>
+<input id="inputNumero" inputmode="numeric" autocomplete="off" style="width:100%;padding:16px;font-size:28px;text-align:center;letter-spacing:6px;border:2px solid #d8cdb2;border-radius:14px;background:#fffdf6;color:#2e4634;box-sizing:border-box">
+<button style="width:100%;padding:16px;margin-top:12px" onclick="confirmarNumero()">Confirmar</button>
+<button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="cerrarNumero(null)">Cancelar</button>
+</div></div>
+<div id="modalOrdenes" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30">
+<div class="hoja">
+<h3>Órdenes</h3>
+<div style="display:flex;gap:8px;margin-bottom:10px">
+<button id="tabPendientes" onclick="verTab('pendientes')" style="flex:1">⏳ Pendientes</button>
+<button id="tabEntregadas" onclick="verTab('entregadas')" style="flex:1">📦 Entregadas hoy</button>
+</div>
+<div id="listaOrdenes"></div>
+<div id="listaEntregadas" style="display:none"></div>
+<button onclick="cerrarOrdenes()" style="width:100%;margin-top:10px">Cerrar</button>
+</div></div>
+<div id="login" style="display:none;position:fixed;inset:0;background:#f3ecdd;z-index:100;padding:40px 22px">
 <h2 style="font-family:Georgia,serif">🔐 Dulce Acidez POS</h2>
 <input id="correo" type="email" placeholder="Correo">
 <input id="clave" type="password" placeholder="Contraseña">
@@ -178,62 +203,198 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 const sb=window.supabase.createClient(
  "https://xqzztaawsqzpiugziynt.supabase.co",
  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhxenp0YWF3c3F6cGl1Z3ppeW50Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDI4ODEsImV4cCI6MjExMzk3ODg4MX0.w6g5LzOJqABk5nD-mtPgZZA1bd5Kzc9sx6w1NvH3G0c");
- async function revisarSesion(){
+async function revisarSesion(){
  const {data}=await sb.auth.getSession();
  if(!data.session)login.style.display="block";
 }
 let resolverNumero=null;
 function pedirNumero(titulo,esPin,defecto=""){
  return new Promise(res=>{
-  resolverNumero=res;
-  tituloNumero.textContent=titulo;
-  inputNumero.type=esPin?"password":"number";
-  inputNumero.value=defecto;
+  resolverNumero=res;tituloNumero.textContent=titulo;
+  inputNumero.type=esPin?"password":"number";inputNumero.value=defecto;
   modalNumero.style.display="block";
   setTimeout(()=>{inputNumero.focus();inputNumero.select()},50);
  });
 }
-function cerrarNumero(v){
- modalNumero.style.display="none";
- if(resolverNumero)resolverNumero(v);
- resolverNumero=null;
-}
+function cerrarNumero(v){modalNumero.style.display="none";if(resolverNumero)resolverNumero(v);resolverNumero=null}
 function confirmarNumero(){cerrarNumero(inputNumero.value)}
 inputNumero.addEventListener("keydown",e=>{if(e.key==="Enter")confirmarNumero()});
-
 async function pedirPin(){
- let p=await pedirNumero("🔒 PIN",true);
- if(!p)return false;
+ let p=await pedirNumero("🔒 PIN",true);if(!p)return false;
  let {data,error}=await sb.rpc("verificar_pin",{pin_ingresado:p});
  if(!error&&data)return true;
- mostrarToast("❌ PIN incorrecto");
- return false;
+ mostrarToast("❌ PIN incorrecto");return false;
 }
 async function entrar(){
- const {error}=await sb.auth.signInWithPassword({
-  email:correo.value,password:clave.value});
- if(error)loginError.textContent="❌ "+error.message;
- else location.reload();
+ const {error}=await sb.auth.signInWithPassword({email:correo.value,password:clave.value});
+ if(error)loginError.textContent="❌ "+error.message;else location.reload();
 }
 revisarSesion();
-const productos=[
-["Tótem","300 ml",85,"metodo","metodo.jpg","Café"],["AeroPress","270 ml",80,"metodo","metodo.jpg","Café"],
-["Origami","300 ml",80,"metodo","metodo.jpg","Café"],["V60","300 ml",80,"metodo","metodo.jpg","Café"],
-["Prensa Francesa","400 ml",90,"metodo","metodo.jpg","Café"],["Latte","350 ml",65,"latte","latte.jpg","Café"],
-["Iced Latte","450 ml",75,"latte","latte.jpg","Fríos"],["Cold Brew","450 ml",80,"cold","cold.jpg","Fríos"],
-["Cold Brew Latte","450 ml",75,"cold","cold.jpg","Fríos"],["Pan del día","Recién horneado",40,"pan","pan.jpg","Pan Dulce"]];
+
+/* ===== PRODUCTOS: ahora objetos, cargan de la tabla menu ===== */
+const productosDefault=[
+{id:"totem",nombre:"Tótem",desc:"300 ml",precio:85,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"aeropress",nombre:"AeroPress",desc:"270 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"origami",nombre:"Origami",desc:"300 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"v60",nombre:"V60",desc:"300 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"prensa",nombre:"Prensa Francesa",desc:"400 ml",precio:90,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"latte",nombre:"Latte",desc:"350 ml",precio:65,tipo:"latte",img:"latte.jpg",categoria:"Café",activo:true},
+{id:"iced-latte",nombre:"Iced Latte",desc:"450 ml",precio:75,tipo:"latte",img:"latte.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew",nombre:"Cold Brew",desc:"450 ml",precio:80,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew-latte",nombre:"Cold Brew Latte",desc:"450 ml",precio:75,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"pan",nombre:"Pan del día",desc:"Recién horneado",precio:40,tipo:"pan",img:"pan.jpg",categoria:"Pan Dulce",activo:true}];
+let productos=JSON.parse(JSON.stringify(productosDefault));
+let publicadoJSON="",editando=0;
 let orden=[],pan=0,categoria="Todo",seleccionado=null,pago="Efectivo";
 let panAvisado=null,panCargado=false;
 let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
 
-["Todo","Café","Pan Dulce","Fríos"].forEach(c=>{
- let b=document.createElement("button");b.textContent=c;if(c=="Todo")b.className="activo";
- b.onclick=()=>{categoria=c;document.querySelectorAll(".categorias button").forEach(x=>x.classList.remove("activo"));b.classList.add("activo");pintarMenu()};
- categorias.appendChild(b);
-});
+async function cargarMenu(){
+ let {data,error}=await sb.from("menu").select("borrador,publicado").eq("id",1).single();
+ if(error){console.log(error);pintarCategorias();pintarMenu();return}
+ if(data.borrador&&data.borrador.length){
+  productos=data.borrador;
+  publicadoJSON=JSON.stringify(data.publicado&&data.publicado.length?data.publicado:productos);
+ }else{
+  await sb.from("menu").update({borrador:productos,publicado:productos,actualizado:new Date().toISOString()}).eq("id",1);
+  publicadoJSON=JSON.stringify(productos);
+ }
+ pintarCategorias();pintarMenu();pintarBadgeMenu();
+}
+function hayCambios(){return JSON.stringify(productos)!==publicadoJSON}
+function pintarBadgeMenu(){
+ badgeMenu.style.display=hayCambios()?"inline-block":"none";
+ let b=document.getElementById("btnPublicar");
+ if(b)b.textContent=hayCambios()?"🌐 Publicar cambios":"🌐 Publicado ✓";
+}
+async function guardarBorrador(){
+ let {error}=await sb.from("menu").update({borrador:productos,actualizado:new Date().toISOString()}).eq("id",1);
+ if(error)mostrarToast("⚠️ No se guardó: "+error.message);
+ pintarBadgeMenu();pintarCategorias();pintarMenu();
+}
+async function publicarMenu(){
+ let {error}=await sb.from("menu").update({borrador:productos,publicado:productos,actualizado:new Date().toISOString()}).eq("id",1);
+ if(error)return mostrarToast("⚠️ "+error.message);
+ publicadoJSON=JSON.stringify(productos);pintarBadgeMenu();
+ mostrarToast("🌐 Publicado en la tienda");ding();
+}
+async function descartarCambios(){
+ if(!hayCambios())return mostrarToast("No hay cambios que descartar");
+ if(!confirm("¿Descartar los cambios sin publicar?"))return;
+ productos=JSON.parse(publicadoJSON);editando=0;
+ await guardarBorrador();pintarEditor();
+ mostrarToast("↩️ Cambios descartados");
+}
+
+/* ===== EDITOR ===== */
+async function abrirEditor(){
+ if(!await pedirPin())return;
+ modalEditor.style.display="block";pintarEditor();pintarBadgeMenu();
+}
+function cerrarEditor(){modalEditor.style.display="none";pintarMenu()}
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function pintarEditor(){
+ listaEditor.innerHTML=productos.map((p,i)=>`
+  <div class="prodItem ${i==editando?"sel":""} ${p.activo===false?"oculto":""}" onclick="editando=${i};pintarEditor()">
+   <img src="${esc(p.img)}" onerror="this.style.visibility='hidden'">
+   <div><b>${esc(p.nombre)}</b><br><small>${esc(p.categoria)} · $${p.precio}${p.activo===false?" · oculto":""}</small></div>
+  </div>`).join("");
+ let p=productos[editando];if(!p){formEditor.innerHTML="<p>Sin productos</p>";return}
+ let cats=[...new Set(productos.map(x=>x.categoria).filter(Boolean))];
+ formEditor.innerHTML=`
+  <img class="fotoEditor" src="${esc(p.img)}" onerror="this.style.display='none'">
+  <label>Foto</label>
+  <input type="file" accept="image/*" onchange="cambiarFoto(this)">
+  <div class="dosCol">
+   <div><label>Nombre</label><input value="${esc(p.nombre)}" oninput="campoProd('nombre',this.value)"></div>
+   <div><label>Precio $</label><input type="number" inputmode="decimal" value="${p.precio}" oninput="campoProd('precio',Number(this.value)||0)"></div>
+  </div>
+  <label>Descripción</label>
+  <textarea rows="2" oninput="campoProd('desc',this.value)">${esc(p.desc)}</textarea>
+  <div class="dosCol">
+   <div><label>Categoría</label>
+    <input list="listaCats" value="${esc(p.categoria)}" oninput="campoProd('categoria',this.value)">
+    <datalist id="listaCats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+   <div><label>Opciones al vender</label>
+    <select onchange="campoProd('tipo',this.value)">
+     <option value="ninguno" ${p.tipo=="ninguno"?"selected":""}>Sin opciones</option>
+     <option value="metodo" ${p.tipo=="metodo"?"selected":""}>Método (Flash + exótico)</option>
+     <option value="latte" ${p.tipo=="latte"?"selected":""}>Solo grano exótico</option>
+     <option value="cold" ${p.tipo=="cold"?"selected":""}>Cold (sin opciones)</option>
+     <option value="pan" ${p.tipo=="pan"?"selected":""}>Pan (descuenta stock)</option>
+    </select></div>
+  </div>
+  <label class="opcion"><input type="checkbox" ${p.activo!==false?"checked":""} onchange="campoProd('activo',this.checked)">
+   <span><b>Visible en el menú</b><br><small>Apágalo si se agotó, sin borrarlo</small></span></label>
+  <h4 style="margin:14px 0 6px">Vista previa</h4>
+  <div class="card" style="max-width:220px;cursor:default">
+   <img src="${esc(p.img)}" onerror="this.style.display='none'">
+   <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
+   <span class="precio">$${p.precio}</span></div></div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+   <button onclick="guardarBorrador().then(()=>mostrarToast('💾 Guardado'))">💾 Guardar</button>
+   <button class="btnSuave" onclick="moverProducto(-1)">⬆️</button>
+   <button class="btnSuave" onclick="moverProducto(1)">⬇️</button>
+   <button class="btnSuave" onclick="duplicarProducto()">📄 Duplicar</button>
+   <button class="btnRojo" onclick="eliminarProducto()">🗑️ Eliminar</button>
+  </div>
+  <p><small>Guardar aplica el cambio en este POS. La tienda se actualiza hasta que toques Publicar.</small></p>`;
+}
+function campoProd(clave,valor){
+ productos[editando][clave]=valor;
+ pintarBadgeMenu();
+ /* refresca lista y vista previa sin perder el foco del campo */
+ let activo=document.activeElement,valorActivo=activo?activo.value:null;
+ pintarEditor();
+}
+function nuevoProducto(){
+ productos.push({id:crypto.randomUUID(),nombre:"Nuevo producto",desc:"",precio:0,tipo:"ninguno",img:"",categoria:categoria=="Todo"?"Café":categoria,activo:true});
+ editando=productos.length-1;pintarEditor();pintarBadgeMenu();
+}
+function duplicarProducto(){
+ let copia=JSON.parse(JSON.stringify(productos[editando]));
+ copia.id=crypto.randomUUID();copia.nombre+=" copia";
+ productos.splice(editando+1,0,copia);editando++;pintarEditor();pintarBadgeMenu();
+}
+function eliminarProducto(){
+ if(!confirm("¿Eliminar "+productos[editando].nombre+"?"))return;
+ productos.splice(editando,1);
+ editando=Math.max(0,Math.min(editando,productos.length-1));
+ pintarEditor();pintarBadgeMenu();
+}
+function moverProducto(d){
+ let j=editando+d;if(j<0||j>=productos.length)return;
+ [productos[editando],productos[j]]=[productos[j],productos[editando]];
+ editando=j;pintarEditor();pintarBadgeMenu();
+}
+function cambiarFoto(input){
+ let archivo=input.files[0];if(!archivo)return;
+ let img=new Image();
+ img.onload=()=>{
+  let escala=Math.min(1,800/img.width);
+  let c=document.createElement("canvas");
+  c.width=img.width*escala;c.height=img.height*escala;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  productos[editando].img=c.toDataURL("image/jpeg",0.82);
+  pintarEditor();pintarBadgeMenu();
+  mostrarToast("📷 Foto lista, toca Guardar");
+ };
+ img.src=URL.createObjectURL(archivo);
+}
+
+function pintarCategorias(){
+ let cats=["Todo",...new Set(productos.filter(p=>p.activo!==false).map(p=>p.categoria).filter(Boolean))];
+ if(!cats.includes(categoria))categoria="Todo";
+ categorias.innerHTML="";
+ cats.forEach(c=>{
+  let b=document.createElement("button");b.textContent=c;if(c==categoria)b.className="activo";
+  b.onclick=()=>{categoria=c;pintarCategorias();pintarMenu()};
+  categorias.appendChild(b);
+ });
+}
 async function compartirRecibo(v,telefono){
  let esIOS=/iPhone|iPad/.test(navigator.userAgent);
-let ventana=esIOS?null:window.open("","_blank");
+ let ventana=esIOS?null:window.open("","_blank");
  reciboImg.innerHTML=`
  <div style="text-align:center">
   <img src="logo.png" style="width:84px;height:84px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">
@@ -251,39 +412,36 @@ let ventana=esIOS?null:window.open("","_blank");
  ${v.cambio?`<div style="display:flex;justify-content:space-between"><span>Cambio</span><span>$${v.cambio}</span></div>`:""}
  <p style="text-align:center;margin-top:24px">¡Gracias por su compra! 🌿</p>`;
  reciboImg.style.transform="none";
-await new Promise(r=>setTimeout(r,80));
-let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
-reciboImg.style.transform="translateX(-150vw)";
+ await new Promise(r=>setTimeout(r,80));
+ let canvas=await html2canvas(reciboImg,{scale:2,backgroundColor:"#fbf7ec"});
+ reciboImg.style.transform="translateX(-150vw)";
  canvas.toBlob(async blob=>{
- let nombreArchivo=crypto.randomUUID()+".png";
- let {error}=await sb.storage.from("recibos")
-  .upload(nombreArchivo,blob,{contentType:"image/png"});
- if(error){alert("No se pudo subir el recibo: "+error.message);return}
- let {data}=sb.storage.from("recibos").getPublicUrl(nombreArchivo);
- let num=(telefono||"").replace(/\D/g,"");
- let texto="🧾 Tu recibo de Dulce Acidez, ¡Gracias por su compra! 🌿\n"+data.publicUrl;
- if(num.length>=10){
- let url="https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto);
- if(esIOS)location.href=url;
- else ventana.location.href=url;
-}else{
- if(ventana)ventana.close();
- alert("Recibo listo, pero no hay WhatsApp registrado:\n"+data.publicUrl);
-}
-});
+  let nombreArchivo=crypto.randomUUID()+".png";
+  let {error}=await sb.storage.from("recibos").upload(nombreArchivo,blob,{contentType:"image/png"});
+  if(error){alert("No se pudo subir el recibo: "+error.message);return}
+  let {data}=sb.storage.from("recibos").getPublicUrl(nombreArchivo);
+  let num=(telefono||"").replace(/\D/g,"");
+  let texto="🧾 Tu recibo de Dulce Acidez, ¡Gracias por su compra! 🌿\n"+data.publicUrl;
+  if(num.length>=10){
+   let url="https://wa.me/52"+num.slice(-10)+"?text="+encodeURIComponent(texto);
+   if(esIOS)location.href=url;else ventana.location.href=url;
+  }else{
+   if(ventana)ventana.close();
+   alert("Recibo listo, pero no hay WhatsApp registrado:\n"+data.publicUrl);
+  }
+ });
 }
 function pintarMenu(){
  menu.innerHTML="";let b=document.createElement("button");
-b.textContent="🥖 + Pan";
-b.onclick=sumarPan;
-menu.appendChild(b);
+ b.textContent="🥖 + Pan";b.onclick=sumarPan;menu.appendChild(b);
  productos.forEach((p,i)=>{
-  if(categoria!="Todo"&&p[5]!=categoria)return;
+  if(p.activo===false)return;
+  if(categoria!="Todo"&&p.categoria!=categoria)return;
   let d=document.createElement("div");d.className="card";d.onclick=()=>elegir(i);
-  d.innerHTML=`<img src="${p[4]}" onerror="this.style.display='none'">
-  <div class="info"><b>${p[0]}</b><div><small>${p[1]}</small></div>
-  <span class="precio">$${p[2]}</span>
-  ${p[3]=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>`;
+  d.innerHTML=`<img src="${esc(p.img)}" onerror="this.style.display='none'">
+  <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
+  <span class="precio">$${p.precio}</span>
+  ${p.tipo=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>`;
   menu.appendChild(d);
  });
  avisoPan();
@@ -295,14 +453,12 @@ async function cargarPanesMesas(){
  badgeMesas.textContent=data&&data.length?"("+data.length+")":"";
  panesOtrasMesas=(data||[])
   .filter(o=>!mesaActiva||o.id!=mesaActiva.id)
-  .reduce((s,o)=>s+(o.items||[]).filter(x=>x.tipo=="pan")
-   .reduce((a,x)=>a+x.cantidad,0),0);
+  .reduce((s,o)=>s+(o.items||[]).filter(x=>x.tipo=="pan").reduce((a,x)=>a+x.cantidad,0),0);
  pintarMenu();
 }
 function disponiblesPan(){return pan-panesEnOrden()-panesOtrasMesas}
 sb.channel("mesas-pan")
- .on("postgres_changes",{event:"*",schema:"public",table:"ordenes"},
- ()=>cargarPanesMesas())
+ .on("postgres_changes",{event:"*",schema:"public",table:"ordenes"},()=>cargarPanesMesas())
  .subscribe();
 cargarPanesMesas();
 function avisoPan(){
@@ -311,37 +467,33 @@ function avisoPan(){
  if(quedan>2){panAvisado=null;return}
  if(panAvisado===quedan)return;
  panAvisado=quedan;
- setTimeout(()=>{
-  mostrarToast(quedan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+quedan+" panes!");
-  ding();
- },1700);
+ setTimeout(()=>{mostrarToast(quedan==0?"🥖 Pan agotado":"🥖 ¡Quedan "+quedan+" panes!");ding()},1700);
 }
- let toastTimer;
+let toastTimer;
 function mostrarToast(msg){
- toast.textContent=msg;
- toast.classList.add("ver");
+ toast.textContent=msg;toast.classList.add("ver");
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>toast.classList.remove("ver"),1600);
 }
 function elegir(i){
  seleccionado=i;let p=productos[i];
- if(p[3]=="pan"||p[3]=="cold"){confirmarAgregar();return}
- tituloOpciones.textContent="Opciones para tu "+p[0];
+ if(p.tipo=="pan"||p.tipo=="cold"||p.tipo=="ninguno"){confirmarAgregar();return}
+ tituloOpciones.textContent="Opciones para tu "+p.nombre;
  let html="";
- if(p[3]=="metodo")html+=`<label class="opcion"><input type="checkbox" id="opFlash"><span><b>Flash Brew</b></span><span class="extra">+$10</span></label>`;
+ if(p.tipo=="metodo")html+=`<label class="opcion"><input type="checkbox" id="opFlash"><span><b>Flash Brew</b></span><span class="extra">+$10</span></label>`;
  html+=`<label class="opcion"><input type="checkbox" id="opExotico"><span><b>Grano exótico</b><br><small>Wush Wush Red Natural</small></span><span class="extra">+$20</span></label>`;
  listaOpciones.innerHTML=html;modalOpciones.style.display="block";
 }
 function cerrarOpciones(){modalOpciones.style.display="none"}
 function confirmarAgregar(){
  let p=productos[seleccionado],opciones=[];
-let f=p[3]=="metodo"?document.getElementById("opFlash"):null;
-let e=(p[3]!="pan"&&p[3]!="cold")?document.getElementById("opExotico"):null;
+ let f=p.tipo=="metodo"?document.getElementById("opFlash"):null;
+ let e=(p.tipo=="metodo"||p.tipo=="latte")?document.getElementById("opExotico"):null;
  if(f&&f.checked)opciones.push({nombre:"Flash Brew",precio:10});
  if(e&&e.checked)opciones.push({nombre:"Wush Wush Red Natural",precio:20});
- if(p[3]=="pan"){if(disponiblesPan()<=0)return alert("Pan agotado")}
- orden.push({nombre:p[0]+" "+p[1],base:p[2],opciones,cantidad:1,tipo:p[3]});
- cerrarOpciones();pintarTicket();pintarMenu();mostrarToast("✓ "+p[0]+" agregado · Total $"+total());
+ if(p.tipo=="pan"&&disponiblesPan()<=0)return alert("Pan agotado");
+ orden.push({nombre:p.nombre+(p.desc?" "+p.desc:""),base:p.precio,opciones,cantidad:1,tipo:p.tipo});
+ cerrarOpciones();pintarTicket();pintarMenu();mostrarToast("✓ "+p.nombre+" agregado · Total $"+total());
 }
 function precioUnitario(x){return x.base+x.opciones.reduce((s,o)=>s+o.precio,0)}
 function total(){return orden.reduce((s,x)=>s+precioUnitario(x)*x.cantidad,0)}
@@ -356,9 +508,8 @@ function pintarTicket(){
   <span><button onclick="cambiarCantidad(${i},-1)">−</button><b> ${x.cantidad} </b>
   <button onclick="cambiarCantidad(${i},1)">+</button></span></div></div>`).join("");
  totalTxt.textContent="$"+total();
- cobrarBtn=document.getElementById("cobrar");
- cobrarBtn.textContent="Cobrar $"+total();
- pintarCambio(); pintarBannerMesa();guardarMesa();
+ document.getElementById("cobrar").textContent="Cobrar $"+total();
+ pintarCambio();pintarBannerMesa();guardarMesa();
 }
 function quitarOpcion(i,j){orden[i].opciones.splice(j,1);pintarTicket()}
 function cambiarCantidad(i,c){
@@ -367,16 +518,14 @@ function cambiarCantidad(i,c){
  x.cantidad+=c;if(x.cantidad<=0)orden.splice(i,1);
  pintarTicket();pintarMenu();
 }
-function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu();}
- async function sumarPan(){
+function quitar(i){orden.splice(i,1);pintarTicket();pintarMenu()}
+async function sumarPan(){
  if(!await pedirPin())return;
  let n=+(await pedirNumero("🥖 ¿Cuántos panes llegaron?",false,"6"));
  if(!n||n<0)return;
  let r=await sb.rpc("ajustar_pan",{delta:n});
  if(r.error)return mostrarToast("⚠️ Pan: "+r.error.message);
- pan=Number(pan)+n;
- pintarMenu();
- mostrarToast("🥖 +"+n+" panes");
+ pan=Number(pan)+n;pintarMenu();mostrarToast("🥖 +"+n+" panes");
 }
 function elegirPago(b){
  pago=b.dataset.pago;
@@ -391,26 +540,26 @@ function pintarCambio(){
 let ultimaVenta=null;
 function cobrar(){
  if(!orden.length)return alert("Orden vacía");
- if(pago=="Efectivo"&&Number(recibido.value||0)<total())
-   return alert("Falta dinero, total $"+total()); if(mesaActiva)return cobrarMesa();
+ if(pago=="Efectivo"&&Number(recibido.value||0)<total())return alert("Falta dinero, total $"+total());
+ if(mesaActiva)return cobrarMesa();
  ultimaVenta={fecha:new Date().toISOString(),cliente:cliente.value,
-   telefono:telefono.value,items:orden,total:total(),pago,
-   cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
+  telefono:telefono.value,items:orden,total:total(),pago,
+  cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
  ventas.push(ultimaVenta);
  localStorage.setItem("ventas",JSON.stringify(ventas));
  sb.from("ordenes").insert({
- cliente:ultimaVenta.cliente, telefono:ultimaVenta.telefono,
- items:ultimaVenta.items, total:ultimaVenta.total,
- pago:ultimaVenta.pago, origen:"local", estado:"entregada",pagada:true,
- cambio:ultimaVenta.cambio
-}).then(({error})=>{if(error)console.log(error)});
+  cliente:ultimaVenta.cliente,telefono:ultimaVenta.telefono,
+  items:ultimaVenta.items,total:ultimaVenta.total,
+  pago:ultimaVenta.pago,origen:"local",estado:"entregada",pagada:true,
+  cambio:ultimaVenta.cambio
+ }).then(({error})=>{if(error)console.log(error)});
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
  let panesVendidos=panesEnOrden();
-if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
+ if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
  orden=[];cliente.value="";telefono.value="";recibido.value="";pintarTicket();pintarMenu();
 }
- async function cobrarMesa(){
+async function cobrarMesa(){
  ultimaVenta={fecha:new Date().toISOString(),cliente:mesaActiva.nombre,
   telefono:telefono.value,items:orden,total:total(),pago,
   cambio:pago=="Efectivo"?Number(recibido.value)-total():0};
@@ -427,7 +576,6 @@ if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendido
  ticketTxt.textContent=textoTicket(ultimaVenta);
  modalTicket.style.display="block";
  let panesVendidos=panesEnOrden();
-  console.log("cobrarMesa panes:",panesVendidos,JSON.stringify(orden));
  if(panesVendidos>0){pan-=panesVendidos;sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>console.log("rpc pan",r))}
  mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
  pintarTicket();pintarMenu();pintarBannerMesa();
@@ -443,7 +591,8 @@ function textoTicket(v){
   (v.cambio?"\nCambio: $"+v.cambio:"")+
   "\n¡Gracias por su compra! 🌿";
 }
-function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}function imprimirTicket(v){
+function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}
+function imprimirTicket(v){
  v=v||ultimaVenta;if(!v)return;
  areaImpresion.innerHTML=`
   <div style="text-align:center">
@@ -463,10 +612,6 @@ function enviarTicket(){compartirRecibo(ultimaVenta,ultimaVenta.telefono)}functi
   <p style="text-align:center;margin-top:20px">¡Gracias por su compra! 🌿</p>`;
  window.print();
 }
-function ventasHoy(){
- let hoy=new Date().toDateString();
- return ventas.filter(v=>new Date(v.fecha).toDateString()==hoy);
-}
 let ultimoCorte="";
 async function datosCorte(fecha){
  let inicio=new Date(fecha+"T00:00:00");
@@ -475,19 +620,18 @@ async function datosCorte(fecha){
   .eq("estado","entregada")
   .gte("created_at",inicio.toISOString())
   .lt("created_at",fin.toISOString());
- let v=data||[],productos={},extras={};
+ let v=data||[],productosC={},extras={};
  v.forEach(o=>o.items.forEach(x=>{
-  let p=productos[x.nombre]||={cantidad:0,importe:0};
-  p.cantidad+=x.cantidad;
-  p.importe+=precioUnitario(x)*x.cantidad;
+  let p=productosC[x.nombre]||={cantidad:0,importe:0};
+  p.cantidad+=x.cantidad;p.importe+=precioUnitario(x)*x.cantidad;
   x.opciones.forEach(op=>{
    let e=extras[op.nombre]||={cantidad:0,importe:0};
    e.cantidad+=x.cantidad;e.importe+=op.precio*x.cantidad;
   });
  }));
-  let cuentas=v.filter(o=>o.origen=="mesa").sort((a,b)=>
-  ((parseInt((a.cliente||"").replace(/\D/g,""))||0)-(parseInt((b.cliente||"").replace(/\D/g,""))||0)) ||
-   new Date(a.cobrado_en||a.created_at)-new Date(b.cobrado_en||b.created_at));
+ let cuentas=v.filter(o=>o.origen=="mesa").sort((a,b)=>
+  ((parseInt((a.cliente||"").replace(/\D/g,""))||0)-(parseInt((b.cliente||"").replace(/\D/g,""))||0))||
+  new Date(a.cobrado_en||a.created_at)-new Date(b.cobrado_en||b.created_at));
  let mesas={};
  v.filter(o=>o.origen=="mesa").forEach(o=>{
   let m=mesas[o.cliente||"Mesa"]||={ordenes:0,total:0};
@@ -496,17 +640,16 @@ async function datosCorte(fecha){
  let mesasOrd=Object.entries(mesas).sort((a,b)=>
   (parseInt(a[0].replace(/\D/g,""))||0)-(parseInt(b[0].replace(/\D/g,""))||0));
  let ordenar=obj=>Object.entries(obj).sort((a,b)=>b[1].cantidad-a[1].cantidad);
- return {v,productos:ordenar(productos),extras:ordenar(extras),mesas:mesasOrd,cuentas};
+ return {v,productos:ordenar(productosC),extras:ordenar(extras),mesas:mesasOrd,cuentas};
 }
 async function textoCorte(fecha){
- let {v,productos,extras,mesas,cuentas}=await datosCorte(fecha);
+ let {v,productos:prods,extras,mesas,cuentas}=await datosCorte(fecha);
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
  let piezas=v.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.cantidad,0),0);
- let lineas=productos.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
+ let lineas=prods.map(([n,p])=>`${p.cantidad} x ${n}  $${p.importe}`).join("\n");
  let lineasExtras=extras.length?"\nExtras:\n"+extras.map(([n,e])=>`${e.cantidad} x ${n}  $${e.importe}`).join("\n"):"";
- let lineasMesas=mesas.length?"\n\nPor mesa:\n"+mesas.map(([n,m])=>
-  `${n}: $${m.total} (${m.ordenes} cobro${m.ordenes>1?"s":""})`).join("\n"):"";
-  let lineasCuentas=cuentas.length?"\n\nCuentas por mesa:\n"+cuentas.map(o=>
+ let lineasMesas=mesas.length?"\n\nPor mesa:\n"+mesas.map(([n,m])=>`${n}: $${m.total} (${m.ordenes} cobro${m.ordenes>1?"s":""})`).join("\n"):"";
+ let lineasCuentas=cuentas.length?"\n\nCuentas por mesa:\n"+cuentas.map(o=>
   `${o.cliente||"Mesa"} ${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})} $${o.total} ${o.pago||""}`).join("\n"):"";
  return `Corte Dulce Acidez ${new Date(fecha+"T00:00:00").toLocaleDateString()}\n`+
  `Órdenes: ${v.length} · Productos: ${piezas}\n`+
@@ -526,11 +669,10 @@ async function abrirCorte(){
 }
 async function cargarCorte(){
  corteTxt.innerHTML="<p>Cargando corte...</p>";
- let {v,productos,extras,mesas,cuentas}=await datosCorte(fechaCorte.value);
+ let {v,productos:prods,extras,mesas,cuentas}=await datosCorte(fechaCorte.value);
  ultimoCorte=await textoCorte(fechaCorte.value);
  let suma=f=>v.filter(f).reduce((s,x)=>s+Number(x.total),0);
- let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
-  <span><b>${p.cantidad}×</b> ${n}</span><b>$${p.importe}</b></div>`;
+ let fila=([n,p])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8"><span><b>${p.cantidad}×</b> ${n}</span><b>$${p.importe}</b></div>`;
  corteTxt.innerHTML=`
   <div class="row"><span>Órdenes</span><b>${v.length}</b></div>
   <div class="row"><span>🌐 En línea</span><b>$${suma(x=>x.origen=="en linea")}</b></div>
@@ -541,37 +683,27 @@ async function cargarCorte(){
   <div class="row"><span>📲 Transferencia</span><b>$${suma(x=>x.pago&&x.pago.startsWith("Transfer"))}</b></div>
   <div class="row" style="font-size:22px;margin:10px 0"><span>Total</span><b>$${suma(()=>true)}</b></div>
   <h4 style="margin:16px 0 4px">Por producto</h4>
-  ${productos.map(fila).join("")||"<p>Sin ventas hoy</p>"}
+  ${prods.map(fila).join("")||"<p>Sin ventas hoy</p>"}
   ${extras.length?'<h4 style="margin:16px 0 4px">Extras</h4>'+extras.map(fila).join(""):""}
   ${mesas.length?'<h4 style="margin:16px 0 4px">🪑 Por mesa</h4>'+mesas.map(([n,m])=>
-   `<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8">
-      <span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}
- ${cuentas.length?'<h4 style="margin:16px 0 4px">🧾 Cuentas por mesa</h4>'+cuentas.map(o=>`
- <div style="padding:7px 0;border-bottom:1px solid #eee3c8">
-  <div class="row"><span><b>${o.cliente||"Mesa"}</b> <small>${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</small></span><b>$${o.total}</b></div>
-  <small>${o.items.map(x=>x.cantidad+"× "+x.nombre).join(", ")} · ${o.pago||""}</small>
- </div>`).join(""):""}`;
+   `<div class="row" style="padding:7px 0;border-bottom:1px solid #eee3c8"><span>${n} <small>(${m.ordenes} cobro${m.ordenes>1?"s":""})</small></span><b>$${m.total}</b></div>`).join(""):""}
+  ${cuentas.length?'<h4 style="margin:16px 0 4px">🧾 Cuentas por mesa</h4>'+cuentas.map(o=>`
+   <div style="padding:7px 0;border-bottom:1px solid #eee3c8">
+    <div class="row"><span><b>${o.cliente||"Mesa"}</b> <small>${new Date(o.cobrado_en||o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</small></span><b>$${o.total}</b></div>
+    <small>${o.items.map(x=>x.cantidad+"× "+x.nombre).join(", ")} · ${o.pago||""}</small>
+   </div>`).join(""):""}`;
 }
-function mandarCorte(){
- location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte);
-}
-/* async function probarConexion(){
- const {error}=await sb.from("ordenes").insert({
-  cliente:"PRUEBA",items:[],total:1,pago:"Efectivo",
-  origen:"local",estado:"entregada"});
- alert(error?"❌ "+error.message:"✅ Sí conectó, revisa Supabase");
-}*/
- let ordenes=[];
+function mandarCorte(){location.href="https://wa.me/523351406701?text="+encodeURIComponent(ultimoCorte)}
+let ordenes=[];
 async function cargarOrdenes(){
  const {data}=await sb.from("ordenes").select("*")
-  .neq("estado","entregada")
-  .neq("estado","mesa")
+  .neq("estado","entregada").neq("estado","mesa")
   .order("created_at",{ascending:false});
  ordenes=data||[];
  badge.textContent=ordenes.length?"("+ordenes.length+")":"";
  pintarOrdenes();
 }
- let entregadasActuales=[];
+let entregadasActuales=[];
 function verTab(t){
  listaOrdenes.style.display=t=="pendientes"?"block":"none";
  listaEntregadas.style.display=t=="entregadas"?"block":"none";
@@ -589,14 +721,13 @@ async function cargarEntregadas(){
  listaEntregadas.innerHTML=data.length?data.map((o,i)=>`
   <div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-bottom:10px">
    <b>${new Date(o.created_at).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}</b>
- · ${o.origen=="en linea"?"🌐 Tienda":"🏪 Local"} · ${o.cliente||"Sin nombre"}
-<div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")).join("<br>")}</div>
+   · ${o.origen=="en linea"?"🌐 Tienda":"🏪 Local"} · ${o.cliente||"Sin nombre"}
+   <div>${o.items.map(x=>x.cantidad+"× "+x.nombre+(x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")).join("<br>")}</div>
    <b>Total $${o.total}</b> · ${o.pago} ${o.pagada?"✅":"⏳"}
    <div style="margin-top:8px;display:flex;gap:8px">
- <button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button>
- <button style="background:#efe7d2;color:#2e4634" onclick="imprimirOrden(${i},entregadasActuales)">🖨️ Reimprimir</button>
-</div>
-  </div>`).join(""):"Todavía no hay entregadas hoy";
+    <button onclick="reciboOrden(${i},entregadasActuales)">📲 Recibo</button>
+    <button style="background:#efe7d2;color:#2e4634" onclick="imprimirOrden(${i},entregadasActuales)">🖨️ Reimprimir</button>
+   </div></div>`).join(""):"Todavía no hay entregadas hoy";
 }
 function pintarOrdenes(){
  listaOrdenes.innerHTML=!ordenes.length?"<p>Sin órdenes pendientes 🌿</p>":
@@ -605,8 +736,7 @@ function pintarOrdenes(){
   <span class="quedan">${o.origen} · ${o.estado}</span></div>
   <small>${new Date(o.created_at).toLocaleTimeString()} · ${o.pago||""}</small>
   <div>${o.items.map(x=>x.cantidad+" x "+x.nombre+
-    (x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")
-   ).join("<br>")}</div>
+    (x.opciones.length?" ("+x.opciones.map(op=>op.nombre).join(", ")+")":"")).join("<br>")}</div>
   <div class="row"><b>Total $${o.total}</b>
   <span>${o.pagada?"✅ Pagada":"⏳ Sin pagar"}</span></div>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -618,8 +748,7 @@ function pintarOrdenes(){
   </div></div>`).join("");
 }
 async function cambiarEstado(id,estado){
- await sb.from("ordenes").update({estado}).eq("id",id);
- cargarOrdenes();
+ await sb.from("ordenes").update({estado}).eq("id",id);cargarOrdenes();
 }
 let ordenCobro=null,metodoCobro="Efectivo";
 function cobrarOrden(i){
@@ -652,41 +781,32 @@ async function confirmarCobroOrden(){
   pagada:true,cobrado_en:new Date().toISOString(),pago:metodoCobro,cambio,
   ...(o.estado=="mesa"?{estado:"entregada",origen:"mesa"}:{})
  }).eq("id",o.id);
-  if(error)return mostrarToast("Error al cobrar: "+error.message);
-  let panesVendidos=(o.items||[]).filter(x=>x.tipo=="pan")
-  .reduce((s,x)=>s+x.cantidad,0);
+ if(error)return mostrarToast("Error al cobrar: "+error.message);
+ let panesVendidos=(o.items||[]).filter(x=>x.tipo=="pan").reduce((s,x)=>s+x.cantidad,0);
  if(panesVendidos>0&&!o.pagada){
   pan-=panesVendidos;
-  sb.rpc("ajustar_pan",{delta:-panesVendidos})
-   .then(r=>{if(r.error)mostrarToast("⚠️ Pan: "+r.error.message)});
+  sb.rpc("ajustar_pan",{delta:-panesVendidos}).then(r=>{if(r.error)mostrarToast("⚠️ Pan: "+r.error.message)});
  }
  o.pagada=true;o.pago=metodoCobro;o.cambio=cambio;
- if(o.estado=="mesa" && mesaActiva && mesaActiva.id==o.id)salirMesa(false);
- modalCobro.style.display="none";
- pintarOrdenes();
- mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));
- ding();
+ if(o.estado=="mesa"&&mesaActiva&&mesaActiva.id==o.id)salirMesa(false);
+ modalCobro.style.display="none";pintarOrdenes();
+ mostrarToast("💵 Cobrado $"+o.total+(cambio?" · Cambio $"+cambio:""));ding();
 }
 function reciboOrden(i,lista){
  let o=(lista||ordenes)[i];
- let v={fecha:o.created_at,cliente:o.cliente,items:o.items,
-        total:o.total,pago:o.pago,cambio:o.cambio||0};
- compartirRecibo(v,o.telefono);
+ compartirRecibo({fecha:o.created_at,cliente:o.cliente,items:o.items,total:o.total,pago:o.pago,cambio:o.cambio||0},o.telefono);
 }
- function imprimirOrden(i,lista){
+function imprimirOrden(i,lista){
  let o=(lista||ordenes)[i];
- imprimirTicket({fecha:o.created_at,cliente:o.cliente,items:o.items,
-  total:o.total,pago:o.pago,cambio:o.cambio||0});
+ imprimirTicket({fecha:o.created_at,cliente:o.cliente,items:o.items,total:o.total,pago:o.pago,cambio:o.cambio||0});
 }
-function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}function cerrarOrdenes(){modalOrdenes.style.display="none"}
+function abrirOrdenes(){pararAlarma();modalOrdenes.style.display="block";verTab('pendientes');cargarOrdenes()}
+function cerrarOrdenes(){modalOrdenes.style.display="none"}
 sb.channel("ordenes-vivo")
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"ordenes"},
-  payload=>{
-   if(payload.new.origen=="en linea"){iniciarAlarma();} 
-   cargarOrdenes();
-  })
+  payload=>{if(payload.new.origen=="en linea")iniciarAlarma();cargarOrdenes()})
  .subscribe();
- let nombresMesas=JSON.parse(localStorage.getItem("nombresMesas")||'["Mesa 1","Mesa 2","Mesa 3","Mesa 4","Mesa 5","Mesa 6","Barra"]');
+let nombresMesas=JSON.parse(localStorage.getItem("nombresMesas")||'["Mesa 1","Mesa 2","Mesa 3","Mesa 4","Mesa 5","Mesa 6","Barra"]');
 let mesasAbiertas=[],mesaActiva=null,editarMesas=false,cargandoMesa=false,guardandoMesa=false;
 async function abrirMesas(){
  modalMesas.style.display="block";
@@ -705,30 +825,25 @@ function pintarMesas(){
   return `<div class="mesaCard ${o?"ocupada":""} ${n=="Barra"?"barra":""}" onclick="seleccionarMesa('${n}')">
    <div style="font-size:30px">${n=="Barra"?"🍸":"🪑"}</div>
    <div class="nombre">${n}</div>
-   ${o?`<b>$${o.total}</b><br><small>${o.items.reduce((s,x)=>s+x.cantidad,0)} productos · ${mins} min</small>`
-      :"<small>Libre</small>"}
+   ${o?`<b>$${o.total}</b><br><small>${o.items.reduce((s,x)=>s+x.cantidad,0)} productos · ${mins} min</small>`:"<small>Libre</small>"}
   </div>`;
  }).join("")+(editarMesas?`<div class="mesaCard" onclick="agregarMesa()"><div style="font-size:30px">➕</div><div class="nombre">Agregar</div></div>`:"");
 }
 function guardarNombresMesas(){localStorage.setItem("nombresMesas",JSON.stringify(nombresMesas))}
 function renombrarMesa(i,nuevo){if(nuevo.trim())nombresMesas[i]=nuevo.trim();guardarNombresMesas();pintarMesas()}
 function quitarMesa(i){nombresMesas.splice(i,1);guardarNombresMesas();pintarMesas()}
- async function toggleEditarMesas(){
- if(!editarMesas && !await pedirPin())return;
- editarMesas=!editarMesas;
- pintarMesas();
+async function toggleEditarMesas(){
+ if(!editarMesas&&!await pedirPin())return;
+ editarMesas=!editarMesas;pintarMesas();
 }
 function agregarMesa(){nombresMesas.push("Mesa "+(nombresMesas.length+1));guardarNombresMesas();pintarMesas()}
 function seleccionarMesa(nombre){
  let o=mesasAbiertas.find(x=>x.cliente==nombre);
- mesaActiva={nombre,id:o?o.id:null};
- cargandoMesa=true;
+ mesaActiva={nombre,id:o?o.id:null};cargandoMesa=true;
  orden=o?JSON.parse(JSON.stringify(o.items)):[];
  cliente.value="";telefono.value="";
- pintarTicket();pintarMenu();
- cargandoMesa=false;
- modalMesas.style.display="none";
- pintarBannerMesa();
+ pintarTicket();pintarMenu();cargandoMesa=false;
+ modalMesas.style.display="none";pintarBannerMesa();
  mostrarToast("🪑 "+nombre+(o?" · cuenta $"+o.total:" · cuenta nueva"));
  cargarPanesMesas();
 }
@@ -739,20 +854,17 @@ function pintarBannerMesa(){
 function salirMesa(avisar=true){
  mesaActiva=null;orden=[];cliente.value="";telefono.value="";recibido.value="";
  pintarTicket();pintarMenu();pintarBannerMesa();cargarPanesMesas();
- if(avisar) mostrarToast("💾 Cuenta guardada");
+ if(avisar)mostrarToast("💾 Cuenta guardada");
 }
 async function liberarMesa(){
- if(mesaActiva && mesaActiva.id){
-   await sb.from("ordenes").delete().eq("id",mesaActiva.id);
- }
+ if(mesaActiva&&mesaActiva.id)await sb.from("ordenes").delete().eq("id",mesaActiva.id);
  salirMesa(false);
 }
- async function cancelarMesa(){
+async function cancelarMesa(){
  if(!mesaActiva)return;
  if(!await pedirPin())return;
  if(mesaActiva.id)await sb.from("ordenes").delete().eq("id",mesaActiva.id);
- salirMesa(false);
- mostrarToast("🗑️ Mesa cancelada");
+ salirMesa(false);mostrarToast("🗑️ Mesa cancelada");
 }
 async function guardarMesa(){
  if(!mesaActiva||cargandoMesa||guardandoMesa)return;
@@ -773,7 +885,7 @@ async function guardarMesa(){
   if(r&&r.error)mostrarToast("⚠️ "+r.error.message);
  }finally{guardandoMesa=false}
 }
- let metodoDividir="Efectivo";
+let metodoDividir="Efectivo";
 function abrirDividir(){
  if(!orden.length)return mostrarToast("La cuenta está vacía");
  listaDividir.innerHTML=orden.flatMap((x,i)=>
@@ -824,7 +936,7 @@ async function confirmarDividir(){
  modalTicket.style.display="block";
 }
 cargarOrdenes();
-pintarMenu();pintarTicket();
+pintarCategorias();pintarMenu();pintarTicket();cargarMenu();
 let audioCtx=null,alarma=null;
 function desbloquearAudio(){
  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -836,22 +948,16 @@ async function ding(){
  await audioCtx.resume();
  [880,1174,1568].forEach((f,i)=>{
   let o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type="triangle";
-  o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
+  o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);
   let t=audioCtx.currentTime+i*0.18;
   g.gain.setValueAtTime(0.4,t);
   g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
   o.start(t);o.stop(t+0.4);
  });
 }
-function iniciarAlarma(){
- ding();
- if(!alarma)alarma=setInterval(ding,3000);
-}
-function pararAlarma(){
- clearInterval(alarma);alarma=null;
-}
-  let override=0,overrideDia=0;
+function iniciarAlarma(){ding();if(!alarma)alarma=setInterval(ding,3000)}
+function pararAlarma(){clearInterval(alarma);alarma=null}
+let override=0,overrideDia=0;
 function hoyInt(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 async function setOverride(modo){
  if(!await pedirPin())return;
@@ -865,8 +971,7 @@ function pintarOverride(){
  ovAuto.style.opacity=modo==0?1:.45;
  ovAbierto.style.opacity=modo==1?1:.45;
  ovCerrado.style.opacity=modo==2?1:.45;
- estadoTienda.textContent=modo==0?"(horario 7 am a 2 pm)"
-  :modo==1?"(forzado abierto hoy)":"(forzado cerrado hoy)";
+ estadoTienda.textContent=modo==0?"(horario 7 am a 2 pm)":modo==1?"(forzado abierto hoy)":"(forzado cerrado hoy)";
 }
 async function cargarPan(){
  const {data}=await sb.from("config").select("clave,valor")
@@ -879,41 +984,42 @@ async function cargarPan(){
  pintarMenu();pintarOverride();
 }
 sb.channel("config-vivo")
- .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},
- payload=>{
+ .on("postgres_changes",{event:"UPDATE",schema:"public",table:"config"},payload=>{
   let r=payload.new;
   if(r.clave=="pan_stock"){pan=r.valor;panCargado=true;pintarMenu()}
   if(r.clave=="tienda_override")override=r.valor;
   if(r.clave=="tienda_override_dia")overrideDia=r.valor;
   pintarOverride();
- })
- .subscribe();
+ }).subscribe();
 cargarPan();
- document.addEventListener("visibilitychange",()=>{
+document.addEventListener("visibilitychange",()=>{
  if(!document.hidden){cargarPan();if(modalOrdenes.style.display=="block")cargarOrdenes()}
 });
 window.addEventListener("pageshow",()=>cargarPan());
 setInterval(()=>{if(!document.hidden)cargarPan()},30000);
-</script><div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif;transform:translateX(-150vw)""></div><div id="toast"></div><div id="areaImpresion"></div><div id="modalMesas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35" onclick="if(event.target==this)this.style.display='none'">
+</script>
+<div id="reciboImg" style="position:fixed;left:0;top:0;width:420px;pointer-events:none;z-index:-1;background:#fbf7ec;color:#2e4634;padding:28px;font-family:Georgia,serif;transform:translateX(-150vw)"></div>
+<div id="toast"></div><div id="areaImpresion"></div>
+<div id="modalMesas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35" onclick="if(event.target==this)this.style.display='none'">
 <div class="hoja">
- <div class="row"><h3>Mesas</h3>
+<div class="row"><h3>Mesas</h3>
 <span><button onclick="toggleEditarMesas()" style="background:#efe7d2;color:#2e4634">✏️ Editar</button>
- <button onclick="modalMesas.style.display='none'">Cerrar</button></span></div>
- <div id="gridMesas" class="gridMesas"></div>
+<button onclick="modalMesas.style.display='none'">Cerrar</button></span></div>
+<div id="gridMesas" class="gridMesas"></div>
 </div></div>
-
 <div id="modalDividir" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:45">
 <div class="hoja">
- <h3>✂️ Dividir cuenta</h3>
- <p><small>Marca los productos que paga esta persona</small></p>
- <div id="listaDividir"></div>
- <div class="row" style="font-size:20px;margin:12px 0"><span>A cobrar</span><b id="totalDividir">$0</b></div>
- <div class="pagos" id="pagosDividir">
-  <button data-metodo="Efectivo" class="activo" onclick="elegirMetodoDividir(this)">💵 Efectivo</button>
-  <button data-metodo="Tarjeta" onclick="elegirMetodoDividir(this)">💳 Tarjeta</button>
-  <button data-metodo="Transferencia" onclick="elegirMetodoDividir(this)">📲 Transfer.</button>
- </div>
- <input id="recibidoDividir" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?">
- <button style="width:100%;padding:16px" onclick="confirmarDividir()">Cobrar esta parte</button>
- <button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDividir.style.display='none'">Cancelar</button>
-</div></div></body></html>
+<h3>✂️ Dividir cuenta</h3>
+<p><small>Marca los productos que paga esta persona</small></p>
+<div id="listaDividir"></div>
+<div class="row" style="font-size:20px;margin:12px 0"><span>A cobrar</span><b id="totalDividir">$0</b></div>
+<div class="pagos" id="pagosDividir">
+<button data-metodo="Efectivo" class="activo" onclick="elegirMetodoDividir(this)">💵 Efectivo</button>
+<button data-metodo="Tarjeta" onclick="elegirMetodoDividir(this)">💳 Tarjeta</button>
+<button data-metodo="Transferencia" onclick="elegirMetodoDividir(this)">📲 Transfer.</button>
+</div>
+<input id="recibidoDividir" type="number" inputmode="decimal" placeholder="¿Con cuánto paga?">
+<button style="width:100%;padding:16px" onclick="confirmarDividir()">Cobrar esta parte</button>
+<button style="width:100%;padding:14px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDividir.style.display='none'">Cancelar</button>
+</div></div>
+</body></html>
