@@ -25,6 +25,7 @@ button{background:#5c7a54;color:#fff;border:0;border-radius:14px;padding:11px 16
 .card .info{padding:10px 12px}
 .precio{font-weight:800}
 .quedan{background:#e3b18c;color:#5b3a22;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:700}
+.btnMas{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1;box-shadow:0 3px 10px rgba(46,70,52,.3)}
 aside{background:#fbf7ec;border-left:1px solid #e2d8bd;padding:18px;display:flex;flex-direction:column}
 .item{border-bottom:1px solid #eee3c8;padding:10px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -134,6 +135,16 @@ button:active{background:#3f5a3a!important;color:#fff!important;transform:scale(
 <div class="formProd" id="formEditor"></div>
 </div></div>
 
+<div id="modalDesc" onclick="if(event.target==this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15">
+<div class="hoja">
+<img id="descImg" style="width:100%;height:240px;object-fit:cover;border-radius:16px;background:#e6edda" onerror="this.style.display='none'">
+<div class="row" style="margin-top:12px"><h3 id="descTitulo" style="margin:0;font-family:Georgia,serif"></h3><span class="precio" id="descPrecio" style="font-size:20px"></span></div>
+<small id="descDetalle"></small>
+<p id="descTexto" style="line-height:1.55"></p>
+<button id="descAgregar" style="width:100%;padding:16px;font-size:18px">Agregar a la orden</button>
+<button style="width:100%;padding:13px;margin-top:8px;background:#efe7d2;color:#2e4634" onclick="modalDesc.style.display='none'">Cerrar</button>
+</div></div>
+
 <div id="modalOpciones" onclick="if(event.target==this)cerrarOpciones()">
 <div class="hoja">
 <div class="row"><h3 id="tituloOpciones"></h3><button onclick="cerrarOpciones()">Cerrar</button></div>
@@ -230,27 +241,37 @@ async function entrar(){
 }
 revisarSesion();
 const productosDefault=[
-{id:"totem",nombre:"Tótem",desc:"300 ml",precio:85,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
-{id:"aeropress",nombre:"AeroPress",desc:"270 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
-{id:"origami",nombre:"Origami",desc:"300 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
-{id:"v60",nombre:"V60",desc:"300 ml",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
-{id:"prensa",nombre:"Prensa Francesa",desc:"400 ml",precio:90,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
-{id:"latte",nombre:"Latte",desc:"350 ml",precio:65,tipo:"latte",img:"latte.jpg",categoria:"Café",activo:true},
-{id:"iced-latte",nombre:"Iced Latte",desc:"450 ml",precio:75,tipo:"latte",img:"latte.jpg",categoria:"Fríos",activo:true},
-{id:"cold-brew",nombre:"Cold Brew",desc:"450 ml",precio:80,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
-{id:"cold-brew-latte",nombre:"Cold Brew Latte",desc:"450 ml",precio:75,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
-{id:"pan",nombre:"Pan del día",desc:"Recién horneado",precio:40,tipo:"pan",img:"pan.jpg",categoria:"Pan Dulce",activo:true}];
+{id:"totem",nombre:"Tótem",desc:"300 ml",descripcion:"Nuestro método insignia. Extracción lenta que resalta el dulzor y la acidez del grano.",precio:85,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"aeropress",nombre:"AeroPress",desc:"270 ml",descripcion:"Inmersión y presión: taza limpia, dulce y con mucho cuerpo.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"origami",nombre:"Origami",desc:"300 ml",descripcion:"Filtrado japonés que da una taza brillante y muy aromática.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"v60",nombre:"V60",desc:"300 ml",descripcion:"El clásico filtrado en cono. Notas claras y acidez jugosa.",precio:80,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"prensa",nombre:"Prensa Francesa",desc:"400 ml",descripcion:"Inmersión total, taza con cuerpo y textura sedosa. Pa' compartir.",precio:90,tipo:"metodo",img:"metodo.jpg",categoria:"Café",activo:true},
+{id:"latte",nombre:"Latte",desc:"350 ml",descripcion:"Espresso con leche vaporizada, cremoso y balanceado.",precio:65,tipo:"latte",img:"latte.jpg",categoria:"Café",activo:true},
+{id:"iced-latte",nombre:"Iced Latte",desc:"450 ml",descripcion:"Espresso sobre leche fría y hielo. Refrescante y cremoso.",precio:75,tipo:"latte",img:"latte.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew",nombre:"Cold Brew",desc:"450 ml",descripcion:"Café infusionado en frío por horas. Suave, dulce y sin amargor.",precio:80,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"cold-brew-latte",nombre:"Cold Brew Latte",desc:"450 ml",descripcion:"Nuestro cold brew con leche. Dulce natural, cero amargor.",precio:75,tipo:"cold",img:"cold.jpg",categoria:"Fríos",activo:true},
+{id:"pan",nombre:"Pan del día",desc:"Recién horneado",descripcion:"Horneado aquí mismo, hasta agotar existencias.",precio:40,tipo:"pan",img:"pan.jpg",categoria:"Pan Dulce",activo:true}];
 let productos=JSON.parse(JSON.stringify(productosDefault));
 let publicadoJSON="",editando=0;
 let orden=[],pan=0,categoria="Todo",seleccionado=null,pago="Efectivo";
 let panAvisado=null,panCargado=false;
 let ventas=JSON.parse(localStorage.getItem("ventas")||"[]");
+function normalizar(lista){
+ (lista||[]).forEach(p=>{
+  if(p.descripcion===undefined){
+   let d=productosDefault.find(x=>x.id==p.id);
+   p.descripcion=d?d.descripcion:"";
+  }
+ });
+ return lista;
+}
 async function cargarMenu(){
  let {data,error}=await sb.from("menu").select("borrador,publicado").eq("id",1).single();
  if(error){console.log(error);pintarCategorias();pintarMenu();return}
  if(data.borrador&&data.borrador.length){
-  productos=data.borrador;
-  publicadoJSON=JSON.stringify(data.publicado&&data.publicado.length?data.publicado:productos);
+  productos=normalizar(data.borrador);
+  let pub=data.publicado&&data.publicado.length?normalizar(data.publicado):productos;
+  publicadoJSON=JSON.stringify(pub);
  }else{
   await sb.from("menu").update({borrador:productos,publicado:productos,actualizado:new Date().toISOString()}).eq("id",1);
   publicadoJSON=JSON.stringify(productos);
@@ -315,8 +336,10 @@ function pintarEditor(){
    <div><label>Nombre</label><input value="${esc(p.nombre)}" oninput="campoProd('nombre',this.value)"></div>
    <div><label>Precio $</label><input type="number" inputmode="decimal" value="${p.precio}" oninput="campoProd('precio',Number(this.value)||0)"></div>
   </div>
-  <label>Descripción</label>
-  <textarea rows="2" oninput="campoProd('desc',this.value)">${esc(p.desc)}</textarea>
+  <label>Detalle (cortito, sale en la tarjeta y el ticket)</label>
+  <input value="${esc(p.desc)}" placeholder="Ej. 300 ml" oninput="campoProd('desc',this.value)">
+  <label>Descripción (texto largo de la hojita)</label>
+  <textarea rows="3" placeholder="Cuéntale al cliente qué es..." oninput="campoProd('descripcion',this.value)">${esc(p.descripcion||"")}</textarea>
   <div class="dosCol">
    <div><label>Categoría</label>
     <input list="listaCats" value="${esc(p.categoria)}" oninput="campoProd('categoria',this.value)">
@@ -336,7 +359,8 @@ function pintarEditor(){
   <div class="card" style="max-width:220px;cursor:default">
    <img src="${esc(p.img)}" onerror="this.style.display='none'">
    <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
-   <span class="precio">$${p.precio}</span></div></div>
+   <span class="precio">$${p.precio}</span></div>
+   <button class="btnMas" type="button">+</button></div>
   <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
    <button onclick="guardarConConfirmacion(this)">💾 Guardar</button>
    <button class="btnSuave" onclick="moverProducto(-1)">⬆️</button>
@@ -365,7 +389,7 @@ function campoProd(clave,valor){
  }
 }
 function nuevoProducto(){
- productos.push({id:crypto.randomUUID(),nombre:"Nuevo producto",desc:"",precio:0,tipo:"ninguno",img:"",categoria:categoria=="Todo"?"Café":categoria,activo:true});
+ productos.push({id:crypto.randomUUID(),nombre:"Nuevo producto",desc:"",descripcion:"",precio:0,tipo:"ninguno",img:"",categoria:categoria=="Todo"?"Café":categoria,activo:true});
  editando=productos.length-1;pintarEditor();pintarBadgeMenu();
 }
 function duplicarProducto(){
@@ -407,6 +431,20 @@ function pintarCategorias(){
   b.onclick=()=>{categoria=c;pintarCategorias();pintarMenu()};
   categorias.appendChild(b);
  });
+}
+function verDesc(i){
+ let p=productos[i];
+ descImg.style.display=p.img?"block":"none";
+ descImg.src=p.img||"";
+ descTitulo.textContent=p.nombre;
+ descDetalle.textContent=p.desc||"";
+ descPrecio.textContent="$"+p.precio;
+ descTexto.textContent=p.descripcion||"Sin descripción todavía. Agrégala en ✏️ Productos.";
+ descAgregar.textContent=p.tipo=="pan"
+  ?"Agregar a la orden · quedan "+disponiblesPan()
+  :"Agregar a la orden";
+ descAgregar.onclick=()=>{modalDesc.style.display="none";elegir(i)};
+ modalDesc.style.display="block";
 }
 async function compartirRecibo(v,telefono){
  let esIOS=/iPhone|iPad/.test(navigator.userAgent);
@@ -454,10 +492,11 @@ function pintarMenu(){
   if(p.activo===false)return;
   if(categoria!="Todo"&&p.categoria!=categoria)return;
   let d=document.createElement("div");d.className="card";d.onclick=()=>elegir(i);
-  d.innerHTML=`<img src="${esc(p.img)}" onerror="this.style.display='none'">
+  d.innerHTML=`<img src="${esc(p.img)}" onclick="event.stopPropagation();verDesc(${i})" onerror="this.style.display='none'">
   <div class="info"><b>${esc(p.nombre)}</b><div><small>${esc(p.desc)}</small></div>
   <span class="precio">$${p.precio}</span>
-  ${p.tipo=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>`;
+  ${p.tipo=="pan"?'<span class="quedan">Quedan '+disponiblesPan()+'</span>':''}</div>
+  <button class="btnMas" onclick="event.stopPropagation();elegir(${i})">+</button>`;
   menu.appendChild(d);
  });
  avisoPan();
